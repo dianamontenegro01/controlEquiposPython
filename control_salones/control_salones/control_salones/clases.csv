@@ -1,0 +1,6 @@
+id,documento,docente,asignatura,grupo,dia,hora_inicio,hora_fin,sede,salon
+C1,1010,Laura Gómez,Bases de datos,G1,demo,,,Claustro,Sala de cómputo 301
+C2,2020,Andrés Rojas,Estadística I,G3,demo,,,Quinta de Mutis,Sala de cómputo 107
+C3,3030,María Pérez,Programación I,G2,demo,,,Sede Norte,Sala de cómputo 202
+C4,1010,Laura Gómez,Analítica de datos,G1,lunes,14:00,16:00,Claustro,Sala de cómputo 303
+C5,2020,Andrés Rojas,Estadística II,G1,martes,07:00,09:00,Quinta de Mutis,Sala de cómputo 105

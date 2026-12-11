@@ -1,0 +1,99 @@
+CONTROL DE EQUIPOS DE SALONES Y SOPORTE EN AULA
+===============================================
+
+La herramienta tiene tres vistas, todas servidas por control_salones.py:
+  Panel administrativo   http://localhost:8080          encender/apagar equipos por sede y salón,
+                                                        horarios automáticos e historial
+  Vista del docente      http://localhost:8080/docente  el docente ingresa, ve su clase, la inicia
+                                                        (se encienden los equipos del salón) y puede
+                                                        abrir un chat con soporte
+  Consola de asesores    http://localhost:8080/asesor   ingreso con usuario y clave, marcación de
+                                                        estados, chats, recorridos y solicitudes;
+                                                        los gestores ven además el equipo y la percepción
+
+REQUISITO
+  Python 3 instalado (https://www.python.org/downloads/), con la casilla "Add Python to PATH".
+  No hay que instalar ninguna librería adicional.
+
+PARA PROBARLO (SIMULACIÓN)
+  1. Descomprima esta carpeta completa (no lo ejecute desde dentro del .zip).
+  2. Haga doble clic en 1_INICIAR_SIMULACION.bat
+  3. Se abren solas las tres vistas en el navegador. No cierre la ventana negra.
+
+  Docentes de prueba (siempre tienen una clase "en curso"):
+    1010  Laura Gómez   · Sala de cómputo 301, Claustro         (todo funciona)
+    2020  Andrés Rojas  · Sala de cómputo 107, Quinta de Mutis  (el videobeam falla al encender)
+    3030  María Pérez   · Sala de cómputo 202, Sede Norte       (el televisor está sin conexión)
+  Pruebe con 2020: al iniciar la clase el videobeam falla y se abre el chat de soporte.
+  En la consola del asesor aparece el caso; al responder, el asesor lo toma.
+
+USUARIOS DE PRUEBA DE LA CONSOLA (archivo asesores.csv)
+    camila / 1234     asesora
+    julian / 1234     asesor
+    gestor / admin    gestor (ve el equipo de asesores y la percepción)
+  Cambie estas claves antes de usarlo en real. La columna "rol" es asesor o gestor.
+
+ESTADOS DEL ASESOR
+  Entrada -> Pausa mañana / Almuerzo -> Regresar -> ... -> Salida
+  Mientras no marque entrada, o esté en pausa o almuerzo, el asesor no puede atender chats
+  ni registrar recorridos o solicitudes. Todo queda en registro_estados.csv con hora exacta.
+
+RECORRIDOS Y SOLICITUDES
+  Recorrido: sede, salón, estado de cada elemento (OK / Novedad / No aplica), novedades
+  reportadas, percepción del docente (si estaba) y observaciones. Al guardarlo se puede
+  registrar de una vez una solicitud a demanda para ese salón.
+  Solicitudes: inmediatas (avisan al gestor al instante) o a demanda después del recorrido,
+  con observaciones y seguimiento (abierta, en proceso, cerrada).
+
+AVISOS AL GESTOR
+  En la plataforma: cada chat nuevo, solicitud o novedad aparece como aviso con sonido;
+  con "Activar avisos" también llegan como notificación de Windows.
+  En el celular: instale la app gratuita ntfy (Android o iPhone), suscríbase a un tema con
+  un nombre difícil de adivinar (por ejemplo aulas-ur-7h3k9) y ejecute:
+    python control_salones.py --ntfy aulas-ur-7h3k9
+  Importante: en el servicio público de ntfy cualquiera que conozca el nombre del tema puede
+  leer los avisos. Para producción, TI puede instalar un servidor ntfy propio o usar el
+  webhook de Teams (--webhook-chat), que también avisa en el celular con la app de Teams.
+
+LÍNEA TELEFÓNICA EN EL CHAT
+  El chat del docente muestra primero: llamar al 2970200, opción 2. Para cambiarlo:
+    python control_salones.py --telefono 2970200 --opcion 2
+
+PARA USARLO CON DATOS REALES
+  inventario_equipos.csv  equipos de cada salón (sede, salón, IP, clave PJLink...)
+  clases.csv              programación de clases: documento del docente, asignatura, grupo,
+                          día (lunes...domingo), hora_inicio, hora_fin (HH:MM), sede y salón.
+                          La sede y el salón deben escribirse igual que en el inventario.
+                          Las filas con día "demo" son solo para pruebas; bórrelas.
+  Luego haga doble clic en 2_INICIAR_EQUIPOS_REALES.bat
+
+WHATSAPP INSTITUCIONAL
+  En el chat de la vista docente hay un botón "Continuar por WhatsApp". Muestra un código QR
+  que el docente escanea con su celular: abre WhatsApp hacia la línea de soporte con su nombre,
+  salón, sede, clase, motivo y número de caso ya escritos. El caso queda marcado en la consola
+  del asesor como "Pasó a WhatsApp".
+  La línea configurada es +57 321 929 5847. Para cambiarla:
+    python control_salones.py --whatsapp 573001234567
+  (con indicativo de país, sin + ni espacios). El código QR necesita internet para dibujarse;
+  sin internet queda disponible el enlace.
+
+DERIVAR AL CHAT INSTITUCIONAL
+  Para que cada nueva solicitud llegue también a un canal institucional (por ejemplo,
+  un flujo de Teams o un espacio de Google Chat), cree allí un webhook entrante y ejecute:
+    python control_salones.py --webhook-chat "URL_DEL_WEBHOOK"
+  El aviso incluye docente, asignatura, salón, sede y motivo.
+
+ARCHIVOS QUE SE CREAN SOLOS
+  bitacora_control.csv   historial de encendidos/apagados (panel, horarios, docentes y asesores)
+  registro_clases.csv    cada inicio y fin de clase
+  registro_chats.csv     todos los mensajes de soporte
+  registro_estados.csv   entradas, pausas, almuerzos y salidas de los asesores
+  recorridos.csv         recorridos por salón con su chequeo y novedades
+  solicitudes.json       solicitudes con su seguimiento
+  percepcion.csv         calificaciones de la encuesta del chat y de los recorridos
+  horarios.json          horarios automáticos
+  inventario_simulado.csv  solo en modo simulación (se puede borrar)
+
+OPCIONES AVANZADAS
+  --clave-acceso 1234    pide clave para el panel administrativo
+  --puerto 9000          usa otro puerto

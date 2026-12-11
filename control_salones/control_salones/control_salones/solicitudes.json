@@ -1,0 +1,64 @@
+[
+ {
+  "id": "SOL-0001",
+  "tipo": "inmediata",
+  "origen": "manual",
+  "sede": "Quinta de Mutis",
+  "salon": "Sala de cómputo 106",
+  "docente": "sandra guzman",
+  "descripcion": "Requiero un microfonod e manera inmediata en el salon  106 torre sur",
+  "observaciones": "",
+  "estado": "cerrada",
+  "creado": "2026-11-12 09:25",
+  "creado_por": "julian",
+  "creado_por_nombre": "Julián Ramírez",
+  "historial": [
+   {
+    "fecha": "2026-11-12 09:25",
+    "usuario": "Julián Ramírez",
+    "estado": "abierta",
+    "nota": "Solicitud registrada"
+   },
+   {
+    "fecha": "2026-11-12 09:25",
+    "usuario": "Julián Ramírez",
+    "estado": "en_proceso",
+    "nota": ""
+   },
+   {
+    "fecha": "2026-11-12 09:26",
+    "usuario": "Julián Ramírez",
+    "estado": "cerrada",
+    "nota": "Recibido"
+   }
+  ]
+ },
+ {
+  "id": "SOL-0002",
+  "tipo": "inmediata",
+  "origen": "manual",
+  "sede": "Quinta de Mutis",
+  "salon": "Sala de cómputo 105",
+  "docente": "sandra guzman",
+  "descripcion": "Requiero un espacio para una asesoria con estudiantes",
+  "observaciones": "",
+  "estado": "en_proceso",
+  "creado": "2026-12-04 10:22",
+  "creado_por": "julian",
+  "creado_por_nombre": "Julián Ramírez",
+  "historial": [
+   {
+    "fecha": "2026-12-04 10:22",
+    "usuario": "Julián Ramírez",
+    "estado": "abierta",
+    "nota": "Solicitud registrada"
+   },
+   {
+    "fecha": "2026-12-04 10:22",
+    "usuario": "Julián Ramírez",
+    "estado": "en_proceso",
+    "nota": ""
+   }
+  ]
+ }
+]

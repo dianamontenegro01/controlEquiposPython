@@ -1,0 +1,20 @@
+﻿fecha,usuario_ip,id,sede,salon,equipo,accion,resultado,detalle
+2026-11-11 14:15:32,Docente: Andrés Rojas,QM-107-VB,Quinta de Mutis,Sala de cómputo 107,Videobeam,encender,FALLO,"Falla del equipo (revise lámpara, filtro o temperatura)"
+2026-11-12 09:16:44,Docente: María Pérez,SN-202-VB,Sede Norte,Sala de cómputo 202,Videobeam,encender,OK,OK
+2026-11-12 09:16:46,Docente: María Pérez,SN-202-TV,Sede Norte,Sala de cómputo 202,Televisor,encender,FALLO,El equipo rechazó la conexión (PJLink desactivado o red en reposo apagada)
+2026-11-12 09:21:04,Docente: María Pérez,SN-202-VB,Sede Norte,Sala de cómputo 202,Videobeam,apagar,OK,OK
+2026-11-12 09:21:06,Docente: María Pérez,SN-202-TV,Sede Norte,Sala de cómputo 202,Televisor,apagar,FALLO,El equipo rechazó la conexión (PJLink desactivado o red en reposo apagada)
+2026-12-01 15:44:11,127.0.0.1,CL-301-VB,Claustro,Sala de cómputo 301,Videobeam,apagar,OK,OK
+2026-12-01 15:44:14,127.0.0.1,CL-302-VB,Claustro,Sala de cómputo 302,Videobeam,encender,OK,OK
+2026-12-01 15:53:07,127.0.0.1,CL-301-VB,Claustro,Sala de cómputo 301,Videobeam,encender,OK,OK
+2026-12-01 15:53:07,127.0.0.1,CL-303-TV,Claustro,Sala de cómputo 303,Televisor,encender,OK,OK
+2026-12-01 15:53:07,127.0.0.1,CL-303-VB,Claustro,Sala de cómputo 303,Videobeam,encender,OK,OK
+2026-12-01 15:53:07,127.0.0.1,CL-302-VB,Claustro,Sala de cómputo 302,Videobeam,encender,OK,OK
+2026-12-01 15:53:07,127.0.0.1,CL-301-TV,Claustro,Sala de cómputo 301,Televisor frontal,encender,OK,OK
+2026-12-01 15:58:32,Docente: María Pérez,SN-202-VB,Sede Norte,Sala de cómputo 202,Videobeam,encender,OK,OK
+2026-12-01 15:58:34,Docente: María Pérez,SN-202-TV,Sede Norte,Sala de cómputo 202,Televisor,encender,FALLO,El equipo rechazó la conexión (PJLink desactivado o red en reposo apagada)
+2026-12-04 09:56:05,127.0.0.1,CL-301-VB,Claustro,Sala de cómputo 301,Videobeam,encender,OK,OK
+2026-12-04 09:56:05,127.0.0.1,CL-303-VB,Claustro,Sala de cómputo 303,Videobeam,encender,OK,OK
+2026-12-04 09:56:05,127.0.0.1,CL-301-TV,Claustro,Sala de cómputo 301,Televisor frontal,encender,OK,OK
+2026-12-04 09:56:05,127.0.0.1,CL-302-VB,Claustro,Sala de cómputo 302,Videobeam,encender,OK,OK
+2026-12-04 09:56:05,127.0.0.1,CL-303-TV,Claustro,Sala de cómputo 303,Televisor,encender,OK,OK

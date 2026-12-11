@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control de salones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --fondo:#E9EDF0; --superficie:#FFFFFF; --borde:#D3DAE0; --tinta:#1B2733; --suave:#5B6773;
+  --marca:#8A1C2C; --marca-tinta:#FFFFFF;
+  --on:#1E8A5A; --on-halo:rgba(30,138,90,.18);
+  --transito:#B7791F; --off:#9AA4AE; --error:#B3261E; --error-fondo:#FBEAE9;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --fondo:#12181E; --superficie:#1B232B; --borde:#2C3740; --tinta:#E6ECF1; --suave:#9AA8B4;
+    --marca:#C9485B; --marca-tinta:#FFFFFF;
+    --on:#3CC48A; --on-halo:rgba(60,196,138,.2);
+    --transito:#E0A64A; --off:#5F6B76; --error:#F2847B; --error-fondo:#3A1F1E;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);
+  font:16px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--marca);outline-offset:2px}
+.envoltura{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+
+header{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between;margin-bottom:20px}
+h1{margin:0;font-size:1.9rem;line-height:1.15}
+.resumen{color:var(--suave);margin:4px 0 0}
+.sedes{display:flex;flex-wrap:wrap;gap:4px;background:var(--superficie);border:1px solid var(--borde);border-radius:10px;padding:4px}
+.sedes button{border:0;background:transparent;color:var(--tinta);padding:8px 14px;border-radius:7px}
+.sedes button[aria-pressed="true"]{background:var(--marca);color:var(--marca-tinta);font-weight:700}
+
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 18px}
+.acciones{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--borde);background:var(--superficie);color:var(--tinta);padding:7px 14px;border-radius:8px}
+.btn:hover{border-color:var(--suave)}
+.btn.peligro{border-color:var(--error);color:var(--error)}
+.btn:disabled{opacity:.5;cursor:default}
+
+.salon{background:var(--superficie);border:1px solid var(--borde);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.salon-cab{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.salon h2{margin:0;font-size:1.2rem}
+.conteo{color:var(--suave);font-size:.95rem;margin-left:8px}
+.equipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+
+.equipo{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--borde);border-radius:10px}
+.equipo.falla{background:var(--error-fondo);border-color:transparent}
+.poder{flex:none;width:58px;height:58px;border-radius:50%;border:3px solid var(--off);background:transparent;
+  display:grid;place-items:center;color:var(--off);transition:border-color .25s,color .25s,box-shadow .25s}
+.poder svg{width:24px;height:24px}
+.poder[data-estado="encendido"]{border-color:var(--on);color:var(--on);box-shadow:0 0 0 6px var(--on-halo)}
+.poder[data-estado="calentando"],.poder[data-estado="enfriando"]{border-color:var(--transito);color:var(--transito);animation:latido 1.4s ease-in-out infinite}
+.poder:disabled{cursor:not-allowed;border-style:dashed}
+@keyframes latido{50%{opacity:.45}}
+@media (prefers-reduced-motion: reduce){.poder{animation:none!important;transition:none}}
+.equipo-txt{min-width:0}
+.equipo-nombre{font-weight:700;margin:0}
+.equipo-meta{margin:0;color:var(--suave);font-size:.88rem}
+.equipo-estado{margin:2px 0 0;font-size:.92rem}
+.falla .equipo-estado{color:var(--error)}
+
+details{margin-top:16px;background:var(--superficie);border:1px solid var(--borde);border-radius:14px;padding:14px 20px}
+summary{cursor:pointer;font-weight:700}
+.tabla{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--borde);white-space:nowrap}
+th{color:var(--suave);font-weight:400}
+
+.aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--tinta);color:var(--fondo);
+  padding:10px 18px;border-radius:10px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.aviso.ver{opacity:1}
+.velo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;padding:20px}
+.velo.ver{display:grid}
+.dialogo{background:var(--superficie);border-radius:14px;padding:22px;max-width:420px;width:100%}
+.dialogo h3{margin:0 0 8px}
+.dialogo p{margin:0 0 16px;color:var(--suave)}
+.dialogo input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--borde);border-radius:8px;background:var(--fondo);color:var(--tinta);margin-bottom:14px}
+.dialogo .acciones{justify-content:flex-end}
+.vacio{color:var(--suave);padding:30px 0}
+.form-horario{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:16px;padding-top:16px;border-top:1px solid var(--borde)}
+.form-horario label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--suave)}
+.form-horario input,.form-horario select{font:inherit;color:var(--tinta);background:var(--fondo);border:1px solid var(--borde);border-radius:8px;padding:6px 8px}
+.form-horario fieldset{border:0;padding:0;margin:0;display:flex;gap:4px;flex-wrap:wrap}
+.form-horario legend{font-size:.9rem;color:var(--suave);margin-bottom:4px}
+.dia{position:relative}
+.dia input{position:absolute;opacity:0}
+.dia span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--borde);color:var(--tinta);cursor:pointer}
+.dia input:checked + span{background:var(--marca);border-color:var(--marca);color:var(--marca-tinta)}
+.dia input:focus-visible + span{outline:3px solid var(--marca);outline-offset:2px}
+.interruptor{width:auto}
+td .btn{padding:3px 10px;font-size:.85rem}
+.inactivo td:not(:last-child){opacity:.5}
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header>
+    <div>
+      <h1>Equipos de salones</h1>
+      <p class="resumen" id="resumen">Consultando equipos…</p>
+    </div>
+    <nav class="sedes" id="sedes" aria-label="Sedes"></nav>
+  </header>
+
+  <div class="barra">
+    <span class="resumen" id="hora"></span>
+    <div class="acciones">
+      <button class="btn" id="btnActualizar">Actualizar estado</button>
+      <button class="btn" id="btnEncSede">Encender toda la sede</button>
+      <button class="btn peligro" id="btnApaSede">Apagar toda la sede</button>
+    </div>
+  </div>
+
+  <main id="salones"><p class="vacio">Consultando equipos…</p></main>
+
+  <details id="detHorarios">
+    <summary>Horarios automáticos</summary>
+    <div class="tabla"><table><thead><tr><th>Nombre</th><th>Acción</th><th>Hora</th><th>Días</th><th>Dónde</th><th></th></tr></thead><tbody id="horarios"></tbody></table></div>
+    <form class="form-horario" id="formHorario">
+      <label>Nombre<input id="hNombre" required placeholder="Ej. Apagado fin de jornada"></label>
+      <label>Acción<select id="hAccion"><option value="apagar">Apagar</option><option value="encender">Encender</option></select></label>
+      <label>Hora<input id="hHora" type="time" required value="22:00"></label>
+      <fieldset><legend>Días</legend><div id="hDias" style="display:flex;gap:4px"></div></fieldset>
+      <label>Sede<select id="hSede"></select></label>
+      <label>Salón<select id="hSalon"></select></label>
+      <button class="btn" type="submit">Agregar horario</button>
+    </form>
+  </details>
+
+  <details id="detBitacora">
+    <summary>Historial de acciones</summary>
+    <div class="tabla"><table><thead><tr><th>Fecha</th><th>Desde</th><th>Salón</th><th>Equipo</th><th>Acción</th><th>Resultado</th><th>Motivo</th></tr></thead><tbody id="bitacora"></tbody></table></div>
+  </details>
+</div>
+
+<div class="velo" id="velo" role="dialog" aria-modal="true" aria-labelledby="dlgTitulo">
+  <div class="dialogo">
+    <h3 id="dlgTitulo"></h3>
+    <p id="dlgTexto"></p>
+    <input id="dlgClave" type="password" autocomplete="off" hidden>
+    <div class="acciones">
+      <button class="btn" id="dlgNo">Cancelar</button>
+      <button class="btn peligro" id="dlgSi">Confirmar</button>
+    </div>
+  </div>
+</div>
+<div class="aviso" id="aviso" role="status"></div>
+
+<script>
+const ICONO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>';
+const TEXTO = {encendido:"Encendido",apagado:"Apagado",calentando:"Encendiendo…",enfriando:"Apagando…",
+  sin_conexion:"Sin conexión",sin_control:"Sin control remoto",desconocido:"Estado desconocido"};
+let clave = "", equipos = [], sede = null, temporizador = null;
+
+const $ = id => document.getElementById(id);
+function aviso(t){ const a=$("aviso"); a.textContent=t; a.classList.add("ver"); clearTimeout(a._t); a._t=setTimeout(()=>a.classList.remove("ver"),4000); }
+function esc(s){ return String(s ?? "").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+async function api(ruta, cuerpo){
+  const r = await fetch(ruta, {method: cuerpo?"POST":"GET",
+    headers: {"Content-Type":"application/json","X-Clave":clave}, body: cuerpo?JSON.stringify(cuerpo):undefined});
+  if (r.status === 401){ await pedirClave("La clave no es correcta. Inténtelo de nuevo."); return api(ruta, cuerpo); }
+  return r.json();
+}
+
+function dialogo(titulo, texto, {conClave=false, confirmar="Confirmar"}={}){
+  return new Promise(res=>{
+    $("dlgTitulo").textContent=titulo; $("dlgTexto").textContent=texto;
+    $("dlgClave").hidden=!conClave; $("dlgClave").value=""; $("dlgSi").textContent=confirmar;
+    $("dlgNo").hidden=conClave; $("velo").classList.add("ver");
+    (conClave?$("dlgClave"):$("dlgNo")).focus();
+    const cerrar=v=>{ $("velo").classList.remove("ver"); $("dlgSi").onclick=$("dlgNo").onclick=$("dlgClave").onkeydown=null; res(v); };
+    $("dlgSi").onclick=()=>cerrar(conClave?$("dlgClave").value:true);
+    $("dlgNo").onclick=()=>cerrar(false);
+    $("dlgClave").onkeydown=e=>{ if(e.key==="Enter") cerrar($("dlgClave").value); };
+  });
+}
+async function pedirClave(msg){ clave = await dialogo("Clave de acceso", msg, {conClave:true, confirmar:"Entrar"}) || ""; }
+
+async function cargar(silencioso){
+  if(!silencioso) $("btnActualizar").disabled=true;
+  try{
+    const d = await api("/api/estado");
+    equipos = d.equipos; $("hora").textContent = "Estado consultado a las " + d.hora;
+    const sedes = [...new Set(equipos.map(e=>e.sede))];
+    if(!sede || !sedes.includes(sede)) sede = sedes[0];
+    pintarSedes(sedes); pintar();
+    if(equipos.some(e=>e.estado==="calentando"||e.estado==="enfriando")) programar(5000); else programar(30000);
+  }catch(e){ $("salones").innerHTML='<p class="vacio">No se pudo leer el estado. Verifique que control_salones.py siga en ejecución y pulse Actualizar estado.</p>'; }
+  $("btnActualizar").disabled=false;
+}
+function programar(ms){ clearTimeout(temporizador); temporizador=setTimeout(()=>cargar(true), ms); }
+
+function pintarSedes(sedes){
+  $("sedes").innerHTML = sedes.map(s=>`<button aria-pressed="${s===sede}" data-sede="${esc(s)}">${esc(s)}</button>`).join("");
+  $("sedes").querySelectorAll("button").forEach(b=>b.onclick=()=>{ sede=b.dataset.sede; pintarSedes(sedes); pintar(); });
+}
+
+function pintar(){
+  const total = equipos.length, on = equipos.filter(e=>e.estado==="encendido").length,
+        caidos = equipos.filter(e=>e.estado==="sin_conexion").length;
+  $("resumen").textContent = `${on} de ${total} equipos encendidos en todas las sedes` + (caidos?` · ${caidos} sin conexión`:"");
+  const deSede = equipos.filter(e=>e.sede===sede), salones = {};
+  deSede.forEach(e=>(salones[e.salon] ??= []).push(e));
+  $("btnEncSede").textContent = `Encender todo en ${sede}`; $("btnApaSede").textContent = `Apagar todo en ${sede}`;
+  $("salones").innerHTML = Object.entries(salones).map(([nombre, lista])=>{
+    const n = lista.filter(e=>e.estado==="encendido").length;
+    return `<section class="salon"><div class="salon-cab"><h2>${esc(nombre)}<span class="conteo">${n} de ${lista.length} encendidos</span></h2>
+      <div class="acciones"><button class="btn" data-salon="${esc(nombre)}" data-acc="encender">Encender salón</button>
+      <button class="btn" data-salon="${esc(nombre)}" data-acc="apagar">Apagar salón</button></div></div>
+      <div class="equipos">${lista.map(tarjeta).join("")}</div></section>`;
+  }).join("") || '<p class="vacio">Esta sede no tiene equipos en el inventario. Agréguelos en inventario_equipos.csv.</p>';
+  document.querySelectorAll(".poder").forEach(b=>b.onclick=()=>alternar(b.dataset.id));
+  document.querySelectorAll("[data-salon]").forEach(b=>b.onclick=()=>{
+    const ids = deSede.filter(e=>e.salon===b.dataset.salon).map(e=>e.id); ejecutar(ids, b.dataset.acc, `el ${b.dataset.salon}`);
+  });
+}
+
+function tarjeta(e){
+  const falla = e.estado==="sin_conexion", controlable = !["sin_control"].includes(e.estado);
+  const lamp = e.horas_lampara!=null ? ` · lámpara ${e.horas_lampara.toLocaleString("es-CO")} h` : "";
+  const sig = e.estado==="encendido" ? "Apagar" : "Encender";
+  return `<div class="equipo${falla?" falla":""}">
+    <button class="poder" data-id="${esc(e.id)}" data-estado="${e.estado}" ${controlable?"":"disabled"}
+      aria-label="${sig} ${esc(e.equipo)} de ${esc(e.salon)}" title="${controlable?sig:"Sin control remoto"}">${ICONO}</button>
+    <div class="equipo-txt"><p class="equipo-nombre">${esc(e.equipo)}</p>
+      <p class="equipo-meta">${esc(e.marca)} · ${esc(e.ip)}${lamp}</p>
+      <p class="equipo-estado" title="${esc(e.detalle)}">${TEXTO[e.estado]||e.estado}${e.detalle&&falla?": "+esc(e.detalle):""}</p></div></div>`;
+}
+
+function alternar(id){
+  const e = equipos.find(x=>x.id===id);
+  if(e.estado==="calentando"||e.estado==="enfriando"){ aviso(`${e.equipo} está ${TEXTO[e.estado].toLowerCase()} Espere unos segundos.`); return; }
+  ejecutar([id], e.estado==="encendido"?"apagar":"encender", null);
+}
+
+async function ejecutar(ids, accion, alcance){
+  ids = ids.filter(id=>equipos.find(e=>e.id===id).estado!=="sin_control");
+  if(!ids.length){ aviso("No hay equipos controlables aquí."); return; }
+  if(alcance && accion==="apagar"){
+    const ok = await dialogo(`¿Apagar ${ids.length} equipos?`, `Se apagarán los equipos de ${alcance}. Si hay una clase en curso, se interrumpirá la proyección.`, {confirmar:"Apagar"});
+    if(!ok) return;
+  }
+  const d = await api("/api/accion", {accion, ids});
+  const fallos = d.resultados.filter(r=>!r.ok);
+  aviso(fallos.length ? `${d.resultados.length-fallos.length} de ${d.resultados.length} equipos respondieron. Falló: ${fallos.map(f=>f.id).join(", ")}`
+                      : `Orden de ${accion} enviada a ${d.resultados.length} equipo${d.resultados.length>1?"s":""}.`);
+  setTimeout(()=>cargar(true), 1200);
+  if($("detBitacora").open) cargarBitacora();
+}
+
+async function cargarBitacora(){
+  const d = await api("/api/bitacora");
+  $("bitacora").innerHTML = d.registros.map(r=>`<tr><td>${esc(r.fecha)}</td><td>${esc(r.usuario_ip)}</td><td>${esc(r.salon)}</td>
+    <td>${esc(r.equipo)}</td><td>${esc(r.accion)}</td><td>${esc(r.resultado)}</td><td style="white-space:normal;min-width:220px">${r.resultado==="OK"?"":esc(r.detalle)}</td></tr>`).join("")
+    || '<tr><td colspan="7">Todavía no hay acciones registradas.</td></tr>';
+}
+
+const DIAS = ["L","M","X","J","V","S","D"], DIAS_LARGO=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
+let horarios = [];
+$("hDias").innerHTML = DIAS.map((d,i)=>`<label class="dia" title="${DIAS_LARGO[i]}"><input type="checkbox" value="${i}" ${i<5?"checked":""} aria-label="${DIAS_LARGO[i]}"><span>${d}</span></label>`).join("");
+
+function textoDias(dias){
+  const k = dias.join(",");
+  if(k==="0,1,2,3,4,5,6") return "Todos los días";
+  if(k==="0,1,2,3,4") return "Lunes a viernes";
+  if(k==="0,1,2,3,4,5") return "Lunes a sábado";
+  return dias.map(d=>DIAS[d]).join(" ");
+}
+function opcionesAlcance(){
+  const sedes=[...new Set(equipos.map(e=>e.sede))], actual=$("hSede").value;
+  $("hSede").innerHTML = '<option value="">Todas las sedes</option>' + sedes.map(s=>`<option ${s===actual?"selected":""}>${esc(s)}</option>`).join("");
+  const sal=[...new Set(equipos.filter(e=>e.sede===$("hSede").value).map(e=>e.salon))];
+  $("hSalon").innerHTML = '<option value="">Todos los salones</option>' + sal.map(s=>`<option>${esc(s)}</option>`).join("");
+  $("hSalon").disabled = !$("hSede").value;
+}
+$("hSede").onchange = opcionesAlcance;
+
+async function cargarHorarios(){ horarios = (await api("/api/horarios")).horarios; pintarHorarios(); opcionesAlcance(); }
+function pintarHorarios(){
+  $("horarios").innerHTML = horarios.map((h,i)=>`<tr class="${h.activo?"":"inactivo"}"><td>${esc(h.nombre)}</td>
+    <td>${h.accion==="apagar"?"Apagar":"Encender"}</td><td>${esc(h.hora)}</td><td>${textoDias(h.dias)}</td>
+    <td>${h.salon?esc(h.salon)+", "+esc(h.sede):h.sede?"Toda la sede "+esc(h.sede):"Todas las sedes"}</td>
+    <td><button class="btn" data-pausa="${i}">${h.activo?"Pausar":"Activar"}</button> <button class="btn peligro" data-borrar="${i}">Eliminar</button></td></tr>`).join("")
+    || '<tr><td colspan="6">No hay horarios. Agregue uno con el formulario.</td></tr>';
+  document.querySelectorAll("[data-pausa]").forEach(b=>b.onclick=()=>{ const h=horarios[b.dataset.pausa]; h.activo=!h.activo; guardarHorarios(h.activo?`Horario "${h.nombre}" activado.`:`Horario "${h.nombre}" pausado.`); });
+  document.querySelectorAll("[data-borrar]").forEach(b=>b.onclick=async()=>{
+    const h=horarios[b.dataset.borrar];
+    if(!await dialogo("¿Eliminar este horario?", `"${h.nombre}" dejará de ejecutarse.`, {confirmar:"Eliminar"})) return;
+    horarios.splice(b.dataset.borrar,1); guardarHorarios(`Horario "${h.nombre}" eliminado.`);
+  });
+}
+async function guardarHorarios(msg){
+  const d = await api("/api/horarios", {horarios});
+  if(d.error){ aviso(d.error); return cargarHorarios(); }
+  horarios = d.horarios; pintarHorarios(); aviso(msg);
+}
+$("formHorario").onsubmit = e=>{
+  e.preventDefault();
+  const dias=[...$("hDias").querySelectorAll("input:checked")].map(c=>+c.value);
+  if(!dias.length){ aviso("Seleccione al menos un día."); return; }
+  horarios.push({nombre:$("hNombre").value.trim(), accion:$("hAccion").value, hora:$("hHora").value, dias,
+    sede:$("hSede").value, salon:$("hSalon").value, activo:true});
+  guardarHorarios(`Horario "${$("hNombre").value.trim()}" agregado.`); $("hNombre").value="";
+};
+$("detHorarios").ontoggle=()=>{ if($("detHorarios").open) cargarHorarios(); };
+
+$("btnActualizar").onclick=()=>cargar();
+$("btnEncSede").onclick=()=>ejecutar(equipos.filter(e=>e.sede===sede).map(e=>e.id),"encender",null);
+$("btnApaSede").onclick=()=>ejecutar(equipos.filter(e=>e.sede===sede).map(e=>e.id),"apagar",`toda la sede ${sede}`);
+$("detBitacora").ontoggle=()=>{ if($("detBitacora").open) cargarBitacora(); };
+
+(async()=>{ const c = await (await fetch("/api/config")).json();
+  if(c.requiere_clave) await pedirClave("Ingrese la clave para controlar los equipos.");
+  cargar(); })();
+</script>
+</body>
+</html>

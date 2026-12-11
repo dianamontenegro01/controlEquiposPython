@@ -1,0 +1,34 @@
+[
+  {
+    "id": "h1",
+    "nombre": "Apagado nocturno",
+    "accion": "apagar",
+    "hora": "22:00",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "sede": "",
+    "salon": "",
+    "activo": true
+  },
+  {
+    "id": "h1796158478007",
+    "nombre": "prueba sandra",
+    "accion": "encender",
+    "hora": "22:00",
+    "dias": [
+      0,
+      2,
+      3,
+      4
+    ],
+    "sede": "Claustro",
+    "salon": "Sala de cómputo 301",
+    "activo": true
+  }
+]

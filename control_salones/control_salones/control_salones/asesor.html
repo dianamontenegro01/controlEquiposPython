@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soporte en aula · Asesores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --fondo:#E9EDF0; --superficie:#FFFFFF; --borde:#D3DAE0; --tinta:#1B2733; --suave:#5B6773;
+  --marca:#8A1C2C; --marca-suave:#F6E7EA; --on:#1E8A5A; --on-suave:rgba(30,138,90,.13); --transito:#B7791F; --off:#9AA4AE;
+  --error:#B3261E; --error-fondo:#FBEAE9; --espera:#9A6512; --espera-fondo:#FCF3E3; --burbuja:#EEF1F4; --wa:#168A42;
+}
+@media (prefers-color-scheme: dark){
+  :root{ color-scheme:dark;
+    --fondo:#12181E; --superficie:#1B232B; --borde:#2C3740; --tinta:#E6ECF1; --suave:#9AA8B4;
+    --marca:#C9485B; --marca-suave:#3A1A21; --on:#3CC48A; --on-suave:rgba(60,196,138,.15); --transito:#E0A64A; --off:#5F6B76;
+    --error:#F2847B; --error-fondo:#3A1F1E; --espera:#E0A64A; --espera-fondo:#3A2E17; --burbuja:#25303A; --wa:#4ADE80; }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:15px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--tinta);background:var(--superficie);border:1px solid var(--borde);border-radius:8px;padding:8px 10px}
+textarea{resize:vertical;min-height:70px;width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--marca);outline-offset:2px}
+.btn{border:1px solid var(--borde);background:var(--superficie);color:var(--tinta);border-radius:8px;padding:7px 14px}
+.btn.prim{background:var(--marca);border-color:var(--marca);color:#fff;font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* Barra superior y estado */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 20px;background:var(--superficie);border-bottom:1px solid var(--borde)}
+header h1{margin:0;font-size:1.1rem;margin-right:auto}
+.quien{color:var(--suave)}
+.estado{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:4px 12px;font-weight:700;background:var(--burbuja)}
+.estado i{width:10px;height:10px;border-radius:50%;background:var(--off)}
+.estado.disponible{background:var(--on-suave);color:var(--on)} .estado.disponible i{background:var(--on)}
+.estado.pausa_manana,.estado.almuerzo{background:var(--espera-fondo);color:var(--espera)} .estado.pausa_manana i,.estado.almuerzo i{background:var(--transito)}
+.marcas{display:flex;gap:6px;flex-wrap:wrap}
+.aviso-estado{background:var(--espera-fondo);color:var(--espera);padding:10px 20px;font-weight:700}
+
+nav.tabs{display:flex;gap:2px;padding:0 20px;background:var(--superficie);border-bottom:1px solid var(--borde);overflow-x:auto}
+nav.tabs button{border:0;background:none;color:var(--suave);padding:11px 14px;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--tinta);font-weight:700;border-bottom-color:var(--marca)}
+.badge{display:inline-block;min-width:20px;margin-left:6px;border-radius:999px;background:var(--marca);color:#fff;font-size:.75rem;padding:0 6px;text-align:center}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.vista{flex:1;min-height:0;overflow:auto}
+.pagina{max-width:1180px;margin:0 auto;padding:20px}
+.dos{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.dos{grid-template-columns:1fr}}
+.caja{background:var(--superficie);border:1px solid var(--borde);border-radius:14px;padding:18px 20px}
+.caja h2{margin:0 0 4px;font-size:1.15rem}
+.caja .ayuda{margin:0 0 16px;color:var(--suave)}
+.campo{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.campo>span{font-weight:700;font-size:.92rem}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.fila{grid-template-columns:1fr}}
+.vacio{color:var(--suave);padding:14px 0}
+
+/* Chats */
+.chats{display:grid;grid-template-columns:320px 1fr;height:100%}
+@media (max-width:760px){.chats{grid-template-columns:1fr}.bandeja{max-height:35vh}}
+.bandeja{border-right:1px solid var(--borde);overflow-y:auto;background:var(--superficie)}
+.bandeja h3{font-size:.8rem;color:var(--suave);font-weight:400;margin:14px 16px 6px;text-transform:uppercase;letter-spacing:.06em}
+.caso{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--borde);background:transparent;color:var(--tinta);padding:12px 16px}
+.caso:hover{background:var(--fondo)}
+.caso[aria-current="true"]{background:var(--marca-suave);box-shadow:inset 3px 0 0 var(--marca)}
+.caso-fila{display:flex;justify-content:space-between;gap:8px}
+.caso .meta,.caso .ult{color:var(--suave);font-size:.88rem}
+.caso .ult{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap;align-self:start;background:var(--burbuja);color:var(--suave)}
+.chip.esperando,.chip.abierta,.chip.inmediata{background:var(--espera-fondo);color:var(--espera)}
+.chip.atendiendo,.chip.en_proceso{background:var(--on-suave);color:var(--on)}
+.chip.wa{background:rgba(29,168,81,.14);color:var(--wa)}
+.chip.inmediata{background:var(--error-fondo);color:var(--error)}
+.conversacion{display:flex;flex-direction:column;min-height:0}
+.contexto{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start;padding:14px 20px;background:var(--superficie);border-bottom:1px solid var(--borde)}
+.contexto h3{margin:0;font-size:1.1rem} .contexto p{margin:0;color:var(--suave)}
+.equipos{display:flex;flex-wrap:wrap;gap:8px}
+.eq{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--borde);border-radius:999px;padding:3px 10px;font-size:.88rem}
+.eq.mal{background:var(--error-fondo);border-color:transparent;color:var(--error)}
+.punto{width:9px;height:9px;border-radius:50%;background:var(--off)}
+.punto.encendido{background:var(--on)} .punto.calentando,.punto.enfriando{background:var(--transito)} .punto.sin_conexion{background:var(--error)}
+.acciones{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.mensajes{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:70%;padding:9px 13px;border-radius:14px;background:var(--superficie);border:1px solid var(--borde)}
+.msg.yo{align-self:flex-end;background:var(--marca);border-color:var(--marca);color:#fff}
+.msg small{display:block;font-size:.75rem;opacity:.7}
+.msg.sistema{align-self:center;background:none;border:0;color:var(--suave);font-size:.88rem}
+.rapidas{display:flex;flex-wrap:wrap;gap:6px;padding:8px 20px 0}
+.rapidas button{border:1px dashed var(--borde);background:transparent;color:var(--suave);border-radius:999px;padding:3px 10px;font-size:.85rem}
+.pie{display:flex;gap:8px;padding:12px 20px 16px}
+.pie input{flex:1}
+.nada{flex:1;display:grid;place-items:center;color:var(--suave);padding:30px;text-align:center}
+
+/* Recorrido */
+.chequeo{display:grid;gap:8px;margin-bottom:16px}
+.chequeo-fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--borde);border-radius:10px}
+.chequeo-fila span{flex:1;min-width:140px}
+.seg{display:inline-flex;border:1px solid var(--borde);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--suave);padding:5px 11px;border-left:1px solid var(--borde)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"][data-v="ok"]{background:var(--on);color:#fff}
+.seg button[aria-pressed="true"][data-v="novedad"]{background:var(--error);color:#fff}
+.seg button[aria-pressed="true"][data-v="na"]{background:var(--suave);color:var(--superficie)}
+.novedad{display:grid;grid-template-columns:150px 1fr auto;gap:8px;margin-bottom:8px}
+@media (max-width:560px){.novedad{grid-template-columns:1fr}}
+.caras{display:flex;gap:8px;flex-wrap:wrap}
+.caras button{border:1px solid var(--borde);background:var(--superficie);color:var(--tinta);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;min-width:70px;font-size:.8rem}
+.caras button b{font-size:1.5rem;line-height:1.2}
+.caras button[aria-pressed="true"]{border-color:var(--marca);background:var(--marca-suave);box-shadow:inset 0 0 0 1px var(--marca)}
+.check{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.exito{background:var(--on-suave);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.exito p{margin:0 0 10px}
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--borde);vertical-align:top}
+th{color:var(--suave);font-weight:400;white-space:nowrap}
+
+/* Solicitudes */
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tipos label{border:1px solid var(--borde);border-radius:10px;padding:10px 12px;cursor:pointer;display:flex;gap:8px}
+.tipos label:has(input:checked){border-color:var(--marca);background:var(--marca-suave)}
+.tipos small{display:block;color:var(--suave)}
+.sol{border:1px solid var(--borde);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.sol-cab{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sol-cab strong{margin-right:auto}
+.sol p{margin:6px 0 0}
+.sol .meta{color:var(--suave);font-size:.88rem}
+.sol details{margin-top:8px}
+.sol summary{cursor:pointer;color:var(--suave);font-size:.9rem}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filtros button[aria-pressed="true"]{background:var(--tinta);color:var(--superficie);border-color:var(--tinta)}
+
+/* Gestor */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--superficie);border:1px solid var(--borde);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:2rem;line-height:1.1}
+.kpi span{color:var(--suave)}
+.barras{display:grid;gap:8px}
+.barra{display:grid;grid-template-columns:90px 1fr 40px;gap:10px;align-items:center}
+.barra div{height:14px;border-radius:7px;background:var(--burbuja);overflow:hidden}
+.barra div i{display:block;height:100%;background:var(--marca)}
+
+/* Ingreso, avisos */
+.velo{position:fixed;inset:0;background:var(--fondo);display:grid;place-items:center;padding:20px;z-index:20}
+.dialogo{background:var(--superficie);border:1px solid var(--borde);border-radius:16px;padding:26px;width:min(380px,100%)}
+.dialogo h2{margin:0 0 4px;font-size:1.3rem}
+.dialogo p{margin:0 0 16px;color:var(--suave)}
+.dialogo input{width:100%}
+.dialogo .btn{width:100%;margin-top:6px}
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:30;max-width:min(380px,calc(100vw - 32px))}
+.toast{background:var(--tinta);color:var(--fondo);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.urgente{background:var(--error);color:#fff}
+.toast strong{display:block}
+</style>
+</head>
+<body>
+<div class="velo" id="velo"><form class="dialogo" id="fIngreso">
+  <h2>Ingreso de asesores</h2><p>Use su usuario de la plataforma de aulas.</p>
+  <label class="campo"><span>Usuario</span><input id="usu" required autocomplete="username"></label>
+  <label class="campo"><span>Clave</span><input id="cla" type="password" required autocomplete="current-password"></label>
+  <button class="btn prim">Ingresar</button><p id="errIng" style="color:var(--error);margin:10px 0 0"></p>
+</form></div>
+
+<header>
+  <h1>Soporte en aula</h1>
+  <span class="quien" id="quien"></span>
+  <span class="estado" id="estado"><i></i><span id="estadoTxt"></span></span>
+  <div class="marcas" id="marcas"></div>
+  <button class="btn" id="btnAvisos" hidden>Activar avisos</button>
+  <button class="btn" id="btnSalir">Cerrar sesión</button>
+</header>
+<div class="aviso-estado" id="avisoEstado" hidden></div>
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-v="chats" aria-selected="true">Chats<span class="badge" id="bChats" hidden></span></button>
+  <button role="tab" data-v="recorrido" aria-selected="false">Recorrido</button>
+  <button role="tab" data-v="solicitudes" aria-selected="false">Solicitudes<span class="badge" id="bSol" hidden></span></button>
+  <button role="tab" data-v="equipo" aria-selected="false" data-gestor hidden>Equipo de asesores</button>
+  <button role="tab" data-v="percepcion" aria-selected="false" data-gestor hidden>Percepción</button>
+</nav>
+<main>
+  <section class="vista" id="v-chats"><div class="chats">
+    <div class="bandeja" id="bandeja"></div>
+    <div class="conversacion" id="conversacion"><div class="nada">Seleccione una conversación de la bandeja.</div></div>
+  </div></section>
+
+  <section class="vista" id="v-recorrido" hidden><div class="pagina dos">
+    <form class="caja" id="fRec">
+      <h2>Registro de recorrido</h2><p class="ayuda">Diligencie un registro por cada salón que visite en la ronda.</p>
+      <div id="recExito"></div>
+      <div class="fila">
+        <label class="campo"><span>Sede</span><select id="rSede" required></select></label>
+        <label class="campo"><span>Salón</span><select id="rSalon" required></select></label>
+      </div>
+      <span style="font-weight:700;font-size:.92rem">Estado del salón</span>
+      <div class="chequeo" id="chequeo" style="margin-top:6px"></div>
+      <span style="font-weight:700;font-size:.92rem">Novedades reportadas</span>
+      <p class="ayuda" style="margin:2px 0 8px">Lo que encontró en el salón o lo que le reportó el docente.</p>
+      <div id="novedades"></div>
+      <button type="button" class="btn" id="btnNov" style="margin-bottom:16px">+ Agregar novedad</button>
+      <label class="check"><input type="checkbox" id="rDocPres"> Había un docente en el salón</label>
+      <div id="rDocCaja" hidden>
+        <label class="campo"><span>Nombre del docente</span><input id="rDoc"></label>
+        <div class="campo"><span>Percepción del docente sobre el servicio</span><div class="caras" id="rCaras"></div></div>
+      </div>
+      <label class="campo"><span>Observaciones</span><textarea id="rObs"></textarea></label>
+      <button class="btn prim">Guardar recorrido</button>
+    </form>
+    <div class="caja"><h2>Recorridos recientes</h2><div class="tabla" id="listaRec"></div></div>
+  </div></section>
+
+  <section class="vista" id="v-solicitudes" hidden><div class="pagina dos">
+    <form class="caja" id="fSol">
+      <h2>Registrar solicitud</h2><p class="ayuda">Para solicitudes que llegan en persona, por teléfono o que surgen después del recorrido.</p>
+      <div class="tipos">
+        <label><input type="radio" name="tipo" value="inmediata" checked><span><b>Inmediata</b><small>Se atiende ya; avisa al gestor</small></span></label>
+        <label><input type="radio" name="tipo" value="a_demanda"><span><b>A demanda</b><small>Surgió después del recorrido</small></span></label>
+      </div>
+      <div class="fila">
+        <label class="campo"><span>Sede</span><select id="sSede" required></select></label>
+        <label class="campo"><span>Salón</span><select id="sSalon" required></select></label>
+      </div>
+      <label class="campo"><span>Docente o solicitante (opcional)</span><input id="sDoc"></label>
+      <label class="campo"><span>¿Qué se solicita?</span><textarea id="sDesc" required></textarea></label>
+      <label class="campo"><span>Observaciones</span><textarea id="sObs"></textarea></label>
+      <input type="hidden" id="sOrigen" value="manual">
+      <button class="btn prim">Registrar solicitud</button>
+    </form>
+    <div class="caja"><h2>Solicitudes</h2>
+      <div class="filtros" id="filtros"></div><div id="listaSol"></div></div>
+  </div></section>
+
+  <section class="vista" id="v-equipo" hidden><div class="pagina">
+    <div class="kpis" id="kEquipo"></div>
+    <div class="caja"><h2>Asesores hoy</h2><p class="ayuda">Se actualiza cada 15 segundos.</p><div class="tabla" id="tEquipo"></div></div>
+  </div></section>
+
+  <section class="vista" id="v-percepcion" hidden><div class="pagina">
+    <div class="kpis" id="kPerc"></div>
+    <div class="dos">
+      <div class="caja"><h2>Distribución de calificaciones</h2><p class="ayuda">Encuesta del chat y percepción tomada en los recorridos.</p><div class="barras" id="barras"></div><div id="porOrigen" style="margin-top:16px"></div></div>
+      <div class="caja"><h2>Comentarios recientes</h2><div id="comentarios"></div></div>
+    </div>
+  </div></section>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ESTADO_TXT={sin_ingreso:"Sin marcar entrada",disponible:"Disponible",pausa_manana:"En pausa mañana",almuerzo:"En almuerzo",fuera:"Jornada terminada"};
+const MARCAS={sin_ingreso:["entrada"],fuera:["entrada"],disponible:["pausa_manana","almuerzo","salida"],pausa_manana:["regreso","salida"],almuerzo:["regreso","salida"]};
+const MARCA_TXT={entrada:"Marcar entrada",pausa_manana:"Pausa mañana",almuerzo:"Almuerzo",regreso:"Regresar",salida:"Marcar salida"};
+const EQ_TXT={encendido:"Encendido",apagado:"Apagado",calentando:"Encendiendo",enfriando:"Apagando",sin_conexion:"Sin conexión",sin_control:"Sin control remoto"};
+const RAPIDAS=["Para atención inmediata llame al 2970200 opción 2.","Voy a encender los equipos de forma remota.","Enviaré a un técnico al salón en unos minutos.","¿Puede confirmar si el cable HDMI está conectado al PC?"];
+const CARAS=[["😞","Muy mala"],["🙁","Mala"],["😐","Regular"],["🙂","Buena"],["😄","Excelente"]];
+const TIPOS_NOV=["Equipo","Conectividad","Software","Infraestructura","Aseo","Otro"];
+let token=sessionStorage.getItem("tk")||"", yo=null, salones={}, chequeoItems=[];
+let chats=[], actual="", visto=0, notifDesde=0, solicitudes=[], filtroSol="activas", recPerc=null;
+let timers=[];
+
+async function api(ruta,datos){
+  const r=await fetch(ruta,{method:datos?"POST":"GET",headers:{"Content-Type":"application/json","X-Token":token},body:datos?JSON.stringify(datos):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401 && d.sesion===false){ salir(true); throw new Error("sesion"); }
+  if(!r.ok){ toast("No se pudo completar", d.error||"Intente de nuevo", true); throw new Error(d.error); }
+  return d;
+}
+function toast(titulo,texto,urgente){ const t=document.createElement("div"); t.className="toast"+(urgente?" urgente":"");
+  t.innerHTML=`<strong>${esc(titulo)}</strong>${esc(texto||"")}`; $("toasts").appendChild(t); setTimeout(()=>t.remove(),urgente?9000:5000); }
+function sonar(){ try{ const c=new (window.AudioContext||window.webkitAudioContext)(); [0,.18].forEach(d=>{ const o=c.createOscillator(),g=c.createGain();
+  o.frequency.value=880; g.gain.setValueAtTime(.15,c.currentTime+d); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d+.15);
+  o.connect(g); g.connect(c.destination); o.start(c.currentTime+d); o.stop(c.currentTime+d+.16); }); }catch{} }
+
+/* ---------- Sesión y estados ---------- */
+$("fIngreso").onsubmit=async e=>{ e.preventDefault(); $("errIng").textContent="";
+  const r=await fetch("/api/asesor/ingresar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({usuario:$("usu").value,clave:$("cla").value})});
+  const d=await r.json(); if(!r.ok){ $("errIng").textContent=d.error; return; }
+  token=d.token; sessionStorage.setItem("tk",token); notifDesde=d.notificaciones_total; arrancar(d); };
+
+function salir(silencioso){ if(!silencioso) fetch("/api/asesor/salir",{method:"POST",headers:{"X-Token":token}});
+  token=""; sessionStorage.removeItem("tk"); timers.forEach(clearInterval); timers=[]; $("velo").hidden=false; $("cla").value=""; }
+$("btnSalir").onclick=()=>salir();
+
+function pintarYo(d){ yo={...yo,...d};
+  $("quien").textContent=`${yo.nombre}${yo.rol==="gestor"?" · Gestor":""}`;
+  $("estado").className="estado "+yo.estado; $("estadoTxt").textContent=ESTADO_TXT[yo.estado]+(yo.desde?` desde ${yo.desde}`:"");
+  $("marcas").innerHTML=(MARCAS[yo.estado]||[]).map(m=>`<button class="btn ${m==="entrada"||m==="regreso"?"prim":""}" data-m="${m}">${MARCA_TXT[m]}</button>`).join("");
+  $("marcas").querySelectorAll("button").forEach(b=>b.onclick=async()=>{
+    if(b.dataset.m==="salida" && !confirm("¿Marcar la salida? Terminará su jornada de hoy.")) return;
+    pintarYo(await api("/api/asesor/estado",{estado:b.dataset.m})); toast("Registrado",`${MARCA_TXT[b.dataset.m]} a las ${yo.desde}`); });
+  const msg = yo.rol==="gestor" ? "" : yo.estado==="sin_ingreso" ? "Marque su entrada para empezar a atender chats y registrar recorridos."
+    : yo.estado==="fuera" ? "Su jornada está cerrada. Puede consultar, pero no atender ni registrar."
+    : yo.estado!=="disponible" ? "Está en pausa. Los chats y registros se habilitan al regresar." : "";
+  $("avisoEstado").hidden=!msg; $("avisoEstado").textContent=msg;
+  document.querySelectorAll("[data-gestor]").forEach(b=>b.hidden=yo.rol!=="gestor");
+  $("estado").hidden=$("marcas").hidden=yo.rol==="gestor";
+}
+
+async function arrancar(d){
+  yo=d; $("velo").hidden=true; pintarYo(d);
+  $("btnAvisos").hidden=!("Notification" in window) || Notification.permission!=="default";
+  const s=await api("/api/salones"); salones=s.salones; chequeoItems=s.chequeo;
+  llenarSedes("rSede","rSalon"); llenarSedes("sSede","sSalon"); pintarChequeo(); pintarCaras(); 
+  cargarBandeja(); cargarSolicitudes(); cargarRecorridos();
+  timers.forEach(clearInterval);
+  timers=[setInterval(cargarBandeja,3000), setInterval(revisarNotificaciones,4000), setInterval(cargarSolicitudes,15000),
+          setInterval(async()=>pintarYo(await api("/api/asesor/yo")),60000),
+          setInterval(()=>{ if(!$("v-equipo").hidden) cargarEquipo(); },15000)];
+}
+$("btnAvisos").onclick=async()=>{ await Notification.requestPermission(); $("btnAvisos").hidden=true; };
+
+async function revisarNotificaciones(){
+  const d=await api(`/api/notificaciones?desde=${notifDesde}`); notifDesde=d.total;
+  d.notificaciones.forEach(n=>{ toast(n.titulo,n.texto,n.urgente); sonar();
+    if("Notification" in window && Notification.permission==="granted") new Notification(n.titulo,{body:n.texto,tag:"aulas-"+n.n});
+    if(n.tipo==="solicitud") cargarSolicitudes(); });
+}
+
+/* ---------- Pestañas ---------- */
+$("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>irA(b.dataset.v));
+function irA(v){ $("tabs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));
+  document.querySelectorAll(".vista").forEach(x=>x.hidden=x.id!=="v-"+v);
+  if(v==="equipo") cargarEquipo(); if(v==="percepcion") cargarPercepcion(); if(v==="recorrido") cargarRecorridos(); }
+
+function llenarSedes(idSede,idSalon,sede,salon){
+  $(idSede).innerHTML=Object.keys(salones).map(s=>`<option ${s===sede?"selected":""}>${esc(s)}</option>`).join("");
+  const pintar=sel=>{ $(idSalon).innerHTML=(salones[$(idSede).value]||[]).map(s=>`<option ${s===sel?"selected":""}>${esc(s)}</option>`).join(""); };
+  pintar(salon); $(idSede).onchange=()=>pintar();
+}
+
+/* ---------- Chats ---------- */
+async function cargarBandeja(){
+  chats=(await api("/api/chats")).chats;
+  const esp=chats.filter(c=>c.estado==="esperando").length;
+  $("bChats").hidden=!esp; $("bChats").textContent=esp; document.title=(esp?`(${esp}) `:"")+"Soporte en aula · Asesores";
+  const grupos=[["Activas",chats.filter(c=>c.estado!=="cerrado")],["Cerradas",chats.filter(c=>c.estado==="cerrado")]];
+  $("bandeja").innerHTML=grupos.map(([t,l])=>l.length?`<h3>${t}</h3>`+l.map(c=>`<button class="caso" data-id="${c.id}" aria-current="${c.id===actual}">
+    <div class="caso-fila"><strong>${esc(c.docente)}</strong><span class="chip ${c.canal==="whatsapp"?"wa":c.estado}">${c.canal==="whatsapp"?"Pasó a WhatsApp":c.estado==="esperando"?"En espera":c.estado==="atendiendo"?esc(c.asesor):"Cerrada"}</span></div>
+    <div class="meta">${esc(c.salon||"Sin salón")}${c.sede?" · "+esc(c.sede):""} · ${c.creado}</div><div class="ult">${esc(c.ultimo)}</div></button>`).join(""):"").join("")
+    || '<p class="vacio" style="padding:16px">No hay conversaciones todavía. Cuando un docente pida ayuda aparecerá aquí y recibirá un aviso.</p>';
+  $("bandeja").querySelectorAll(".caso").forEach(b=>b.onclick=()=>abrirChat(b.dataset.id));
+}
+async function abrirChat(id){
+  actual=id; visto=0; const c=chats.find(x=>x.id===id);
+  $("conversacion").innerHTML=`<div class="contexto">
+      <div><h3>${esc(c.docente)}</h3><p>${esc(c.asignatura)}${c.grupo?" · Grupo "+esc(c.grupo):""}</p><p>${esc(c.salon)}${c.sede?" · "+esc(c.sede):""}</p></div>
+      <div><p style="margin-bottom:4px">Equipos del salón</p><div class="equipos" id="equipos"><span class="eq">Consultando…</span></div></div>
+      <div class="acciones">${c.salon?'<button class="btn" id="btnEnc">Encender equipos</button>':""}<button class="btn" id="btnCerrar">Cerrar chat</button></div></div>
+    <div class="mensajes" id="mensajes"></div>
+    <div class="rapidas" id="rapidas">${RAPIDAS.map(r=>`<button type="button">${esc(r)}</button>`).join("")}</div>
+    <form class="pie" id="fMsg"><input id="txt" autocomplete="off" placeholder="Escriba su respuesta…"><button class="btn prim">Enviar</button></form>`;
+  $("rapidas").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("txt").value=b.textContent; $("txt").focus(); });
+  $("fMsg").onsubmit=async e=>{ e.preventDefault(); const t=$("txt").value.trim(); if(!t) return;
+    try{ await api("/api/chat/enviar",{id:actual,de:"asesor",texto:t}); $("txt").value=""; }catch{} leerChat(); cargarBandeja(); };
+  $("btnCerrar").onclick=async()=>{ await api("/api/chat/cerrar",{id:actual,de:"asesor"}); leerChat(); cargarBandeja(); };
+  if($("btnEnc")) $("btnEnc").onclick=encender;
+  cargarBandeja(); verEquipos(c); leerChat(); clearInterval(window._tc); window._tc=setInterval(leerChat,2000);
+}
+async function verEquipos(c){
+  if(!c.salon){ $("equipos").innerHTML='<span class="eq">Sin salón asociado</span>'; return; }
+  const d=await (await fetch(`/api/docente/salon?sede=${encodeURIComponent(c.sede)}&salon=${encodeURIComponent(c.salon)}`)).json();
+  if(c.id!==actual) return;
+  $("equipos").innerHTML=d.equipos.map(e=>`<span class="eq ${e.estado==="sin_conexion"?"mal":""}" title="${esc(e.detalle||"")}"><span class="punto ${e.estado}"></span>${esc(e.equipo)}: ${EQ_TXT[e.estado]||e.estado}</span>`).join("")||'<span class="eq">Sin equipos registrados</span>';
+  $("equipos").dataset.ids=d.equipos.map(e=>e.id).join(",");
+}
+async function encender(){
+  const c=chats.find(x=>x.id===actual), ids=($("equipos").dataset.ids||"").split(",").filter(Boolean); if(!ids.length) return;
+  $("btnEnc").disabled=true;
+  try{ const d=await api("/api/accion",{accion:"encender",ids,usuario:`Asesor: ${yo.nombre}`}); const m=d.resultados.filter(r=>!r.ok).length;
+    await api("/api/chat/enviar",{id:actual,de:"asesor",texto: m ? (m===ids.length?"Intenté encender los equipos de forma remota, pero no respondieron. Vamos a revisarlo.":`Intenté encender los equipos de forma remota, pero ${m} de ${ids.length} no respondieron. Vamos a revisarlo.`) : "Encendí los equipos del salón de forma remota. En unos segundos debería ver la imagen."});
+  }catch{}
+  $("btnEnc").disabled=false; leerChat(); let n=0; const t=setInterval(()=>{ verEquipos(c); if(++n>6) clearInterval(t); },3000);
+}
+async function leerChat(){
+  if(!actual || !$("mensajes")) return;
+  const d=await api(`/api/chat?id=${actual}&desde=${visto}`);
+  d.mensajes.forEach(m=>{ const div=document.createElement("div"); div.className="msg "+(m.de==="sistema"?"sistema":m.de==="asesor"?"yo":"");
+    div.innerHTML=esc(m.texto)+(m.de==="sistema"?"":`<small>${esc(m.nombre)} · ${m.hora}</small>`); $("mensajes").appendChild(div); });
+  if(d.mensajes.length){ visto+=d.mensajes.length; $("mensajes").scrollTop=1e6; }
+  const cerrado=d.chat.estado==="cerrado"; $("fMsg").hidden=cerrado; $("rapidas").hidden=cerrado; if($("btnCerrar")) $("btnCerrar").hidden=cerrado;
+  $("txt").placeholder=d.chat.estado==="esperando"?"Responda para tomar este caso…":"Escriba su respuesta…";
+}
+
+/* ---------- Recorrido ---------- */
+function pintarChequeo(){
+  $("chequeo").innerHTML=chequeoItems.map((c,i)=>`<div class="chequeo-fila"><span>${esc(c)}</span><div class="seg" data-i="${i}">
+    <button type="button" data-v="ok" aria-pressed="false">OK</button><button type="button" data-v="novedad" aria-pressed="false">Novedad</button><button type="button" data-v="na" aria-pressed="false">No aplica</button></div></div>`).join("");
+  $("chequeo").querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
+    b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    if(b.dataset.v==="novedad" && ![...$("novedades").querySelectorAll("textarea")].some(t=>t.dataset.item===chequeoItems[b.parentNode.dataset.i]))
+      agregarNovedad(chequeoItems[b.parentNode.dataset.i]); });
+}
+function agregarNovedad(item){
+  const d=document.createElement("div"); d.className="novedad";
+  const tipo=item&&/Conectividad/.test(item)?"Conectividad":item&&/Aseo/.test(item)?"Aseo":item?"Equipo":"Otro";
+  d.innerHTML=`<select aria-label="Tipo de novedad">${TIPOS_NOV.map(t=>`<option ${t===tipo?"selected":""}>${t}</option>`).join("")}</select>
+    <textarea rows="1" style="min-height:38px" placeholder="Describa la novedad" aria-label="Descripción de la novedad" ${item?`data-item="${esc(item)}"`:""}>${item?esc(item)+": ":""}</textarea>
+    <button type="button" class="btn" aria-label="Quitar novedad">Quitar</button>`;
+  d.querySelector("button").onclick=()=>d.remove(); $("novedades").appendChild(d); d.querySelector("textarea").focus();
+}
+$("btnNov").onclick=()=>agregarNovedad();
+function pintarCaras(){
+  $("rCaras").innerHTML=CARAS.map(([e,t],i)=>`<button type="button" data-p="${i+1}" aria-pressed="false"><b>${e}</b>${t}</button>`).join("");
+  $("rCaras").querySelectorAll("button").forEach(b=>b.onclick=()=>{ recPerc=+b.dataset.p; $("rCaras").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); });
+}
+$("rDocPres").onchange=()=>{ $("rDocCaja").hidden=!$("rDocPres").checked; };
+$("fRec").onsubmit=async e=>{ e.preventDefault();
+  const chequeo={}; $("chequeo").querySelectorAll(".seg").forEach(s=>{ const b=s.querySelector('[aria-pressed="true"]'); if(b) chequeo[chequeoItems[s.dataset.i]]=b.dataset.v; });
+  const novedades=[...$("novedades").children].map(n=>({tipo:n.querySelector("select").value,descripcion:n.querySelector("textarea").value}));
+  const sede=$("rSede").value, salon=$("rSalon").value;
+  try{ const d=await api("/api/recorridos",{sede,salon,chequeo,novedades,docente_presente:$("rDocPres").checked,docente:$("rDoc").value,
+      percepcion:$("rDocPres").checked?recPerc:null,observaciones:$("rObs").value});
+    $("fRec").reset(); $("novedades").innerHTML=""; recPerc=null; pintarChequeo(); pintarCaras(); $("rDocCaja").hidden=true; llenarSedes("rSede","rSalon",sede);
+    $("recExito").innerHTML=`<div class="exito"><p><b>Recorrido ${d.recorrido.id} guardado</b> · ${esc(salon)}, ${esc(sede)}</p>
+      <button type="button" class="btn" id="btnDemanda">Registrar solicitud a demanda para este salón</button></div>`;
+    $("btnDemanda").onclick=()=>{ irA("solicitudes"); document.querySelector('input[name=tipo][value=a_demanda]').checked=true;
+      llenarSedes("sSede","sSalon",sede,salon); $("sDoc").value=d.recorrido.docente; $("sOrigen").value="recorrido "+d.recorrido.id; $("sDesc").focus(); };
+    $("v-recorrido").scrollTop=0; cargarRecorridos();
+  }catch{} };
+async function cargarRecorridos(){
+  const d=await api("/api/recorridos");
+  $("listaRec").innerHTML=d.recorridos.length?`<table><thead><tr><th>Hora</th><th>Salón</th><th>Asesor</th><th>Novedades</th><th>Percep.</th></tr></thead><tbody>
+    ${d.recorridos.map(r=>`<tr><td>${esc(r.fecha.slice(5,16))}</td><td>${esc(r.salon)}<br><span style="color:var(--suave)">${esc(r.sede)}</span></td><td>${esc(r.asesor)}</td>
+    <td>${esc(r.novedades)||'<span style="color:var(--suave)">Sin novedades</span>'}</td><td>${r.percepcion?CARAS[r.percepcion-1][0]+" "+r.percepcion:"—"}</td></tr>`).join("")}</tbody></table>`
+    :'<p class="vacio">Todavía no hay recorridos registrados.</p>';
+}
+
+/* ---------- Solicitudes ---------- */
+$("fSol").onsubmit=async e=>{ e.preventDefault();
+  const tipo=document.querySelector('input[name=tipo]:checked').value, sede=$("sSede").value;
+  try{ const d=await api("/api/solicitudes",{tipo,sede,salon:$("sSalon").value,docente:$("sDoc").value,descripcion:$("sDesc").value,observaciones:$("sObs").value,origen:$("sOrigen").value});
+    toast("Solicitud registrada",`${d.solicitud.id} · ${tipo==="inmediata"?"se avisó al gestor":"a demanda"}`);
+    $("fSol").reset(); $("sOrigen").value="manual"; llenarSedes("sSede","sSalon",sede); cargarSolicitudes(); }catch{} };
+const FILTROS=[["activas","Activas"],["inmediata","Inmediatas"],["a_demanda","A demanda"],["cerrada","Cerradas"],["todas","Todas"]];
+function pintarFiltros(){ $("filtros").innerHTML=FILTROS.map(([v,t])=>`<button class="btn" type="button" data-f="${v}" aria-pressed="${v===filtroSol}">${t}</button>`).join("");
+  $("filtros").querySelectorAll("button").forEach(b=>b.onclick=()=>{ filtroSol=b.dataset.f; pintarFiltros(); pintarSolicitudes(); }); }
+async function cargarSolicitudes(){ solicitudes=(await api("/api/solicitudes")).solicitudes;
+  const ab=solicitudes.filter(s=>s.estado!=="cerrada").length; $("bSol").hidden=!ab; $("bSol").textContent=ab; pintarFiltros(); pintarSolicitudes(); }
+function pintarSolicitudes(){
+  const abiertos=[...document.querySelectorAll("#listaSol details[open]")].map(d=>d.dataset.id);
+  const l=solicitudes.filter(s=>filtroSol==="todas"||(filtroSol==="activas"&&s.estado!=="cerrada")||(filtroSol==="cerrada"&&s.estado==="cerrada")||(s.tipo===filtroSol&&s.estado!=="cerrada"));
+  $("listaSol").innerHTML=l.map(s=>`<div class="sol"><div class="sol-cab"><strong>${s.id} · ${esc(s.salon)}</strong>
+      <span class="chip ${s.tipo}">${s.tipo==="inmediata"?"Inmediata":"A demanda"}</span><span class="chip ${s.estado}">${{abierta:"Abierta",en_proceso:"En proceso",cerrada:"Cerrada"}[s.estado]}</span></div>
+    <p>${esc(s.descripcion)}</p>${s.observaciones?`<p class="meta">Observaciones: ${esc(s.observaciones)}</p>`:""}
+    <p class="meta">${esc(s.sede)}${s.docente?" · "+esc(s.docente):""} · ${esc(s.creado)} · ${esc(s.creado_por_nombre)}${s.origen.startsWith("recorrido")?" · desde "+esc(s.origen):""}</p>
+    <details data-id="${s.id}" ${abiertos.includes(s.id)?"open":""}><summary>Seguimiento (${s.historial.length})</summary>
+      ${s.historial.map(h=>`<p class="meta">${esc(h.fecha.slice(5))} · ${esc(h.usuario)} · ${esc(h.estado)}${h.nota?": "+esc(h.nota):""}</p>`).join("")}
+      ${s.estado!=="cerrada"?`<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><input placeholder="Nota (opcional)" style="flex:1;min-width:160px" data-nota="${s.id}">
+        ${s.estado==="abierta"?`<button class="btn" data-act="en_proceso" data-id="${s.id}">En proceso</button>`:""}<button class="btn prim" data-act="cerrada" data-id="${s.id}">Cerrar</button></div>`:""}
+    </details></div>`).join("") || '<p class="vacio">No hay solicitudes en este filtro.</p>';
+  $("listaSol").querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{
+    try{ await api("/api/solicitudes/actualizar",{id:b.dataset.id,estado:b.dataset.act,nota:document.querySelector(`[data-nota="${b.dataset.id}"]`).value}); cargarSolicitudes(); }catch{} });
+}
+
+/* ---------- Gestor ---------- */
+async function cargarEquipo(){
+  const d=await api("/api/equipo"), a=d.asesores.filter(x=>x.rol!=="gestor");
+  const cuenta=e=>a.filter(x=>x.estado===e).length;
+  $("kEquipo").innerHTML=[["Disponibles",cuenta("disponible")],["En pausa o almuerzo",cuenta("pausa_manana")+cuenta("almuerzo")],["Sin marcar entrada",cuenta("sin_ingreso")],["Recorridos hoy",a.reduce((s,x)=>s+x.recorridos,0)]]
+    .map(([t,v])=>`<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join("");
+  $("tEquipo").innerHTML=`<table><thead><tr><th>Asesor</th><th>Estado</th><th>Entrada</th><th>Pausa mañana</th><th>Almuerzo</th><th>Salida</th><th>Chats</th><th>Recorridos</th><th>Solicitudes</th></tr></thead><tbody>
+    ${a.map(x=>`<tr><td>${esc(x.nombre)}${x.conectado?"":' <span style="color:var(--suave)">(sin sesión)</span>'}</td>
+      <td><span class="estado ${x.estado}" style="font-size:.85rem"><i></i>${ESTADO_TXT[x.estado]}${x.desde&&x.estado!=="fuera"?" · "+x.desde:""}</span></td>
+      <td>${x.entrada||"—"}</td><td>${x.min_pausa?x.min_pausa+" min":"—"}</td><td>${x.min_almuerzo?x.min_almuerzo+" min":"—"}</td><td>${x.salida||"—"}</td>
+      <td>${x.chats}</td><td>${x.recorridos}</td><td>${x.solicitudes}</td></tr>`).join("")}</tbody></table>`;
+}
+async function cargarPercepcion(){
+  const d=await api("/api/percepcion");
+  $("kPerc").innerHTML=[["Calificación promedio (1 a 5)",d.promedio??"—"],["Docentes satisfechos (4 y 5)",d.satisfechos!=null?d.satisfechos+"%":"—"],["Calificaciones recibidas",d.total]]
+    .map(([t,v])=>`<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join("");
+  const max=Math.max(1,...d.distribucion);
+  $("barras").innerHTML=d.distribucion.map((n,i)=>`<div class="barra"><span>${CARAS[i][0]} ${CARAS[i][1]}</span><div><i style="width:${100*n/max}%"></i></div><span>${n}</span></div>`).reverse().join("");
+  $("porOrigen").innerHTML=Object.entries(d.por_origen).map(([o,v])=>`<p class="meta" style="margin:4px 0;color:var(--suave)">${o==="chat"?"Encuesta del chat":"Recorridos"}: promedio ${v.promedio} (${v.n})</p>`).join("");
+  $("comentarios").innerHTML=d.comentarios.map(c=>`<div class="sol"><div class="sol-cab"><strong>${CARAS[c.puntaje-1][0]} ${esc(c.docente||"Docente")}</strong><span class="chip">${c.origen==="chat"?"Chat":"Recorrido"}</span></div>
+    <p>${esc(c.comentario)}</p><p class="meta">${esc(c.salon)} · ${esc(c.fecha.slice(5,16))}${c.asesor?" · atendió "+esc(c.asesor):""}</p></div>`).join("")||'<p class="vacio">Aún no hay comentarios.</p>';
+}
+
+(async()=>{ if(token){ try{ const d=await api("/api/asesor/yo"); const n=await api("/api/notificaciones?desde=0"); notifDesde=n.total; arrancar(d); return; }catch{} } $("usu").focus(); })();
+</script>
+</body>
+</html>

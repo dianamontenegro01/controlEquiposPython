@@ -1,0 +1,14 @@
+id,sede,salon,equipo,tipo,marca,ip,puerto,clave,protocolo
+CL-301-VB,Claustro,Sala de cómputo 301,Videobeam,Proyector,Epson,10.10.30.11,4352,,pjlink
+CL-301-TV,Claustro,Sala de cómputo 301,Televisor frontal,Televisor,Samsung,10.10.30.12,4352,,pjlink
+CL-302-VB,Claustro,Sala de cómputo 302,Videobeam,Proyector,Epson,10.10.30.21,4352,ur2026,pjlink
+QM-105-VB,Quinta de Mutis,Sala de cómputo 105,Videobeam,Proyector,Panasonic,10.20.10.51,4352,,pjlink
+QM-105-TV,Quinta de Mutis,Sala de cómputo 105,Televisor lateral,Televisor,LG,10.20.10.52,4352,,pendiente
+QM-106-VB,Quinta de Mutis,Sala de cómputo 106,Videobeam,Proyector,Sony,10.20.10.61,4352,,pjlink
+SN-201-VB,Sede Norte,Sala de cómputo 201,Videobeam,Proyector,BenQ,10.30.20.11,4352,,pjlink
+SN-201-TV,Sede Norte,Sala de cómputo 201,Televisor,Televisor,Samsung,10.30.20.12,4352,,pjlink
+CL-303-VB,Claustro,Sala de cómputo 303,Videobeam,Proyector,Epson,10.10.30.31,4352,,pjlink
+CL-303-TV,Claustro,Sala de cómputo 303,Televisor,Televisor,Samsung,10.10.30.32,4352,,pjlink
+QM-107-VB,Quinta de Mutis,Sala de cómputo 107,Videobeam,Proyector,Panasonic,10.20.10.71,4352,,pjlink
+SN-202-VB,Sede Norte,Sala de cómputo 202,Videobeam,Proyector,BenQ,10.30.20.21,4352,,pjlink
+SN-202-TV,Sede Norte,Sala de cómputo 202,Televisor,Televisor,LG,10.30.20.22,4352,,pjlink

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi clase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo-a:#5E1220; --fondo-b:#1C0A10;
+  --tarjeta:rgba(255,255,255,.96); --solido:#FFFFFF; --tinta:#1B2733; --suave:#5B6773; --borde:#D8DEE4;
+  --marca:#8A1C2C; --marca-tinta:#FFFFFF;
+  --on:#1E8A5A; --on-halo:rgba(30,138,90,.16); --transito:#B7791F; --off:#9AA4AE; --error:#B3261E; --error-fondo:#FBEAE9;
+  --burbuja-yo:#8A1C2C; --burbuja-yo-tinta:#FFFFFF; --burbuja-otro:#EEF1F4; --sistema:#6B7682;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --fondo-a:#3D0B15; --fondo-b:#0D0507;
+    --tarjeta:rgba(27,35,43,.97); --solido:#1B232B; --tinta:#E6ECF1; --suave:#9AA8B4; --borde:#2C3740;
+    --marca:#C9485B; --on:#3CC48A; --on-halo:rgba(60,196,138,.18); --transito:#E0A64A; --off:#5F6B76;
+    --error:#F2847B; --error-fondo:#3A1F1E; --burbuja-yo:#B33C50; --burbuja-otro:#25303A; --sistema:#8C99A5;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--tinta);font:17px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:radial-gradient(1200px 700px at 15% 0%,var(--fondo-a),var(--fondo-b));
+  background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
+  background-image:linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px);
+  background-size:44px 44px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #F2B8C2;outline-offset:2px}
+.escena{min-height:100%;display:grid;place-items:center;padding:28px 18px 120px}
+.marca-sup{position:fixed;top:18px;left:22px;color:#fff;opacity:.85;font-weight:700;letter-spacing:.04em;font-size:.95rem}
+.tarjeta{position:relative;width:min(560px,100%);background:var(--tarjeta);border-radius:20px;padding:34px 34px 30px;
+  box-shadow:0 30px 80px rgba(0,0,0,.45)}
+h1{margin:0 0 4px;font-size:1.75rem;line-height:1.2}
+.sub{color:var(--suave);margin:0 0 22px}
+label{display:block;font-weight:700;margin-bottom:6px}
+input[type=text]{width:100%;font:inherit;font-size:1.3rem;letter-spacing:.08em;padding:12px 14px;border:2px solid var(--borde);border-radius:12px;background:transparent;color:var(--tinta)}
+.btn{border:0;border-radius:12px;padding:13px 20px;font-weight:700;background:var(--marca);color:var(--marca-tinta);width:100%;margin-top:14px}
+.btn.secundario{background:transparent;color:var(--tinta);border:2px solid var(--borde)}
+.btn:disabled{opacity:.5;cursor:default}
+.error{color:var(--error);margin:10px 0 0;min-height:1.5em}
+
+.salon{display:inline-flex;gap:8px;align-items:center;background:var(--burbuja-otro);border-radius:999px;padding:5px 14px;font-size:.95rem;margin-bottom:18px}
+.clase{border:1px solid var(--borde);border-radius:14px;padding:16px 18px;margin-bottom:22px}
+.clase-asig{font-size:1.3rem;font-weight:700;margin:0}
+.clase-meta{color:var(--suave);margin:2px 0 0}
+.etiqueta{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:999px;margin-bottom:8px}
+.etiqueta.curso{background:var(--on-halo);color:var(--on)}
+.etiqueta.prox{background:var(--burbuja-otro);color:var(--suave)}
+
+.inicio{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 4px}
+.anillo{width:150px;height:150px;border-radius:50%;border:5px solid var(--marca);background:transparent;color:var(--marca);
+  display:grid;place-items:center;transition:all .3s}
+.anillo svg{width:46px;height:46px}
+.anillo:hover:not(:disabled){box-shadow:0 0 0 10px rgba(138,28,44,.12)}
+.anillo.activo{border-color:var(--on);color:var(--on);box-shadow:0 0 0 12px var(--on-halo)}
+.anillo:disabled{opacity:.45;cursor:default}
+.inicio-txt{font-weight:700;font-size:1.15rem;margin:0}
+.inicio-ayuda{color:var(--suave);margin:0;text-align:center;font-size:.95rem}
+
+.equipos{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.equipos li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--borde);border-radius:10px}
+.punto{width:12px;height:12px;border-radius:50%;background:var(--off);flex:none}
+.punto.encendido{background:var(--on)} .punto.calentando,.punto.enfriando{background:var(--transito);animation:latido 1.2s infinite}
+.punto.sin_conexion{background:var(--error)}
+.equipos .det{margin-left:auto;color:var(--suave);font-size:.9rem;text-align:right}
+.equipos li.mal{background:var(--error-fondo);border-color:transparent}
+.equipos li.mal .det{color:var(--error)}
+@keyframes latido{50%{opacity:.35}}
+.pie{display:flex;gap:10px;margin-top:20px}
+.pie .btn{margin:0}
+.salir{position:absolute;top:16px;right:18px;background:none;border:0;color:var(--suave);text-decoration:underline;font-size:.9rem}
+
+/* Chat */
+.chat-boton{position:fixed;right:22px;bottom:22px;display:flex;align-items:center;gap:10px;border:0;border-radius:999px;
+  background:var(--tarjeta);color:var(--tinta);padding:13px 20px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.en-linea{width:11px;height:11px;border-radius:50%;background:#2FBF71;box-shadow:0 0 0 0 rgba(47,191,113,.6);animation:onda 2s infinite}
+@keyframes onda{70%{box-shadow:0 0 0 10px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
+.chat-boton .nuevo{background:var(--marca);color:#fff;border-radius:999px;font-size:.8rem;padding:1px 8px}
+.chat{position:fixed;overflow:hidden;background:var(--solido)!important;right:22px;bottom:22px;width:min(380px,calc(100vw - 28px));height:min(560px,calc(100vh - 40px));
+  background:var(--tarjeta);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden}
+.chat.ver{display:flex}
+.chat-cab{background:var(--marca);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.chat-cab strong{flex:1}
+.chat-cab button{background:none;border:0;color:#fff;font-size:1.4rem;line-height:1;padding:2px 6px}
+.chat-estado{font-size:.85rem;opacity:.9;display:block;font-weight:400}
+.mensajes{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;padding:9px 13px;border-radius:14px;background:var(--burbuja-otro);word-wrap:break-word}
+.msg.yo{align-self:flex-end;background:var(--burbuja-yo);color:var(--burbuja-yo-tinta);border-bottom-right-radius:4px}
+.msg.otro{align-self:flex-start;border-bottom-left-radius:4px}
+.msg small{display:block;font-size:.75rem;opacity:.7;margin-top:2px}
+.msg.sistema{align-self:center;background:none;color:var(--sistema);font-size:.88rem;text-align:center;padding:2px 8px}
+.motivos{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px}
+.motivos button{border:1px solid var(--marca);color:var(--marca);background:transparent;border-radius:999px;padding:6px 12px;font-size:.9rem}
+@media (prefers-color-scheme: dark){.motivos button{color:#F2B8C2;border-color:#F2B8C2}}
+.chat-pie{display:flex;gap:8px;padding:12px;border-top:1px solid var(--borde)}
+.chat-pie input{flex:1;font:inherit;padding:9px 12px;border:1px solid var(--borde);border-radius:10px;background:transparent;color:var(--tinta)}
+.chat-pie button{border:0;border-radius:10px;background:var(--marca);color:#fff;padding:0 16px;font-weight:700}
+.chat-cerrar{background:none;border:0;color:var(--suave);text-decoration:underline;font-size:.85rem;padding:0 16px 10px;text-align:left}
+.wa-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px 12px;border:0;border-radius:10px;background:#1DA851;color:#fff;font-weight:700;padding:10px 12px}
+.wa-btn svg{width:20px;height:20px}
+.wa-capa{position:absolute;inset:0;z-index:2;background:var(--solido);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+.wa-capa h3{margin:0;font-size:1.15rem}
+.wa-capa p{margin:0;color:var(--suave);font-size:.95rem}
+.wa-qr{background:#fff;padding:12px;border-radius:12px;min-height:204px;min-width:204px;display:grid;place-items:center}
+.wa-qr img,.wa-qr canvas{display:block}
+.wa-capa a{color:#1DA851;font-weight:700}
+.wa-capa .volver{background:none;border:0;color:var(--suave);text-decoration:underline}
+@media (prefers-color-scheme: dark){.wa-capa a{color:#4ADE80}}
+.llamar{display:flex;gap:12px;align-items:center;margin:12px 12px 0;padding:12px 14px;border-radius:12px;background:#FFF4D6;color:#5C4300;border:1px solid #F0D38A}
+.llamar svg{width:26px;height:26px;flex:none}
+.llamar p{margin:0;font-size:.92rem;line-height:1.35}
+.llamar strong{font-size:1.05rem;color:#3D2C00}
+.llamar a{margin-left:auto;flex:none;background:#5C4300;color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:.9rem}
+@media (prefers-color-scheme: dark){.llamar{background:#3A2E12;color:#F3DFA6;border-color:#5C4A1C}.llamar strong{color:#FFE9A8}.llamar a{background:#F3DFA6;color:#2A2008}}
+.encuesta{width:100%;text-align:center}
+.encuesta p{margin:0 0 8px;font-weight:700}
+.encuesta .caras{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
+.encuesta .caras button{border:1px solid var(--borde);background:transparent;border-radius:10px;font-size:1.6rem;padding:2px 8px;line-height:1.3;color:inherit}
+.encuesta .caras button[aria-pressed="true"]{border-color:var(--marca);box-shadow:inset 0 0 0 1px var(--marca)}
+.encuesta input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--borde);border-radius:10px;background:transparent;color:var(--tinta);margin-bottom:8px}
+.encuesta .enviar{border:0;border-radius:10px;background:var(--marca);color:#fff;font-weight:700;padding:8px 16px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="marca-sup">AULAS · SOPORTE EN CLASE</div>
+<main class="escena"><section class="tarjeta" id="tarjeta"></section></main>
+
+<button class="chat-boton" id="chatBoton" hidden><span class="en-linea"></span><span id="chatBotonTxt">¿Necesita ayuda? Hable con soporte</span></button>
+<aside class="chat" id="chat" aria-label="Chat con soporte">
+  <div class="chat-cab"><span class="en-linea"></span><strong>Soporte en aula<span class="chat-estado" id="chatEstado">En línea</span></strong>
+    <button id="chatMin" aria-label="Minimizar chat">–</button></div>
+  <div class="llamar" id="llamar" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>
+    <p>Para atención inmediata comuníquese <b>por llamada telefónica</b> al<br><strong id="llamarNum"></strong></p>
+    <a id="llamarLink">Llamar</a>
+  </div>
+  <div class="mensajes" id="mensajes" aria-live="polite"></div>
+  <div class="motivos" id="motivos"></div>
+  <button class="wa-btn" id="waBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>Continuar por WhatsApp</button>
+  <button class="chat-cerrar" id="chatCerrar" hidden>Terminar conversación</button>
+  <div class="wa-capa" id="waCapa" hidden>
+    <h3>Continúe por WhatsApp</h3>
+    <p>Escanee el código con la cámara de su celular. Se abrirá WhatsApp con su salón y su solicitud ya escritos.</p>
+    <div class="wa-qr" id="waQr"></div>
+    <p>Línea de soporte: <strong id="waNum"></strong></p>
+    <a id="waLink" target="_blank" rel="noopener">Abrir WhatsApp en este equipo</a>
+    <button class="volver" id="waVolver" type="button">Volver al chat</button>
+  </div>
+  <form class="chat-pie" id="chatForm"><input id="chatTexto" autocomplete="off" placeholder="Escriba aquí…" aria-label="Mensaje"><button>Enviar</button></form>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ICONO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>';
+const TEXTO={encendido:"Encendido",apagado:"Apagado",calentando:"Encendiendo…",enfriando:"Apagando…",sin_conexion:"Sin conexión",sin_control:"Sin control remoto"};
+const MOTIVOS=["El videobeam no enciende","No se ve la imagen del PC","El televisor no funciona","Problema con el computador","Otro"];
+let S={documento:"",docente:"",clase:null,iniciada:false,chat:"",visto:0,abierto:false,sinLeer:0};
+let tEquipos=null,tChat=null,WA="";
+fetch("/api/config").then(r=>r.json()).then(c=>{ WA=c.whatsapp||""; mostrarWA();
+  if(c.telefono){ $("llamarNum").textContent=`${c.telefono}${c.opcion?" · opción "+c.opcion:""}`;
+    $("llamarLink").href="tel:"+(c.telefono.length===7?"601":"")+c.telefono+(c.opcion?","+c.opcion:""); $("llamar").hidden=false; } });
+function mostrarWA(){ $("waBtn").hidden = !WA || $("chatForm").hidden; }
+function numeroLegible(n){ return n.startsWith("57")&&n.length===12 ? `+57 ${n.slice(2,5)} ${n.slice(5,8)} ${n.slice(8)}` : "+"+n; }
+
+async function irWhatsApp(){
+  if(!WA) return;
+  let motivo = $("chatTexto").value.trim();
+  if(!S.chat){ const d=await post("/api/chat/abrir",{documento:S.documento,motivo:motivo||"Solicitud de soporte por WhatsApp"});
+    if(!d.ok) return; S.chat=d.chat.id; $("chatTexto").value=""; }
+  const r=await (await fetch(`/api/chat?id=${S.chat}&desde=0`)).json(), ch=r.chat;
+  motivo = motivo || ch.motivo;
+  const c=S.clase;
+  const texto=`Hola, soy ${S.docente}, docente.`+(c?` Estoy en ${c.salon}, ${c.sede}, con la clase ${c.asignatura} (grupo ${c.grupo}).`:"")
+    +` Necesito ayuda: ${motivo}. Caso ${ch.id}.`;
+  const url=`https://wa.me/${WA}?text=${encodeURIComponent(texto)}`;
+  await post("/api/chat/derivar",{id:S.chat,documento:S.documento});
+  $("waNum").textContent=numeroLegible(WA); $("waLink").href=url; $("waQr").innerHTML="";
+  if(window.QRCode){ new QRCode($("waQr"),{text:url,width:180,height:180,correctLevel:QRCode.CorrectLevel.L}); }
+  else { $("waQr").innerHTML='<p style="color:#5B6773;max-width:180px">Sin conexión a internet para dibujar el código. Use el enlace de abajo.</p>'; }
+  $("waCapa").hidden=false; leerChat();
+}
+$("waBtn").onclick=irWhatsApp;
+$("waVolver").onclick=()=>{ $("waCapa").hidden=true; };
+
+async function post(ruta,datos){ const r=await fetch(ruta,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(datos)}); return {ok:r.ok,...await r.json()}; }
+
+function pintarIngreso(msg=""){
+  $("chatBoton").hidden=true; $("chat").classList.remove("ver");
+  $("tarjeta").innerHTML=`<h1>Bienvenido(a), docente</h1><p class="sub">Ingrese su número de documento para ver su clase y habilitar el salón.</p>
+  <form id="fIngreso"><label for="doc">Número de documento</label>
+  <input type="text" id="doc" inputmode="numeric" autocomplete="off" required autofocus>
+  <button class="btn">Ingresar</button><p class="error" id="err">${esc(msg)}</p></form>`;
+  $("fIngreso").onsubmit=async e=>{ e.preventDefault(); const doc=$("doc").value.trim(); if(!doc) return;
+    const d=await post("/api/docente/ingresar",{documento:doc});
+    if(!d.ok){ $("err").textContent=d.error; return; }
+    S={...S,documento:doc,docente:d.docente,clase:d.clase,iniciada:false,chat:d.chat_abierto||"",visto:0};
+    sessionStorage.setItem("doc",doc); pintarClase(); prepararChat(); };
+}
+
+function pintarClase(){
+  const c=S.clase, nom=S.docente.split(" ")[0];
+  $("chatBoton").hidden=S.abierto;
+  if(!c){ $("tarjeta").innerHTML=`<button class="salir" id="salir">Salir</button><h1>Hola, ${esc(nom)}</h1>
+    <p class="sub">No tiene clases programadas en este momento. Si necesita ayuda, use el chat de soporte.</p>`;
+    $("salir").onclick=salir; return; }
+  const curso=c.momento==="en_curso";
+  $("tarjeta").innerHTML=`<button class="salir" id="salir">Salir</button>
+    <h1>Hola, ${esc(nom)}</h1><p class="sub">${esc(S.docente)}</p>
+    <div class="salon">📍 ${esc(c.salon)} · ${esc(c.sede)}</div>
+    <div class="clase"><span class="etiqueta ${curso?"curso":"prox"}">${curso?"Clase de ahora":"Próxima clase de hoy"}</span>
+      <p class="clase-asig">${esc(c.asignatura)}</p><p class="clase-meta">Grupo ${esc(c.grupo)} · ${c.inicio} a ${c.fin}</p></div>
+    <div class="inicio"><button class="anillo${S.iniciada?" activo":""}" id="btnIniciar" ${curso&&!S.iniciada?"":"disabled"} aria-label="Iniciar clase">${ICONO}</button>
+      <p class="inicio-txt" id="iniTxt">${S.iniciada?"Clase iniciada":"Iniciar clase"}</p>
+      <p class="inicio-ayuda" id="iniAyuda">${S.iniciada?"Los equipos del salón se están encendiendo.":curso?"Al iniciar, se encienden el videobeam y los televisores del salón.":"Podrá iniciarla 30 minutos antes de la hora."}</p></div>
+    <ul class="equipos" id="equipos"></ul>
+    <div class="pie" id="pie" ${S.iniciada?"":"hidden"}><button class="btn secundario" id="btnFin">Finalizar clase</button></div>`;
+  $("salir").onclick=salir;
+  $("btnIniciar").onclick=iniciar;
+  if($("btnFin")) $("btnFin").onclick=finalizar;
+  verEquipos();
+}
+
+async function iniciar(){
+  $("btnIniciar").disabled=true; $("iniTxt").textContent="Iniciando…";
+  const d=await post("/api/docente/iniciar",{documento:S.documento,clase:S.clase.id});
+  if(!d.ok){ $("iniTxt").textContent="Iniciar clase"; $("iniAyuda").textContent=d.error; $("btnIniciar").disabled=false; return; }
+  S.iniciada=true; pintarClase();
+  const fallos=d.resultados.filter(r=>!r.ok);
+  if(fallos.length){ $("iniAyuda").innerHTML=`Algunos equipos no respondieron. <strong>Puede pedir ayuda en el chat de soporte.</strong>`;
+    if(!S.chat) setTimeout(()=>abrirPanelChat(`No enciende: ${fallos.map(f=>f.equipo).join(", ")}`),600); }
+  vigilarEquipos(40);
+}
+
+async function finalizar(){
+  if(!confirm("¿Finalizar la clase? Se apagarán los equipos del salón.")) return;
+  await post("/api/docente/finalizar",{documento:S.documento,clase:S.clase.id});
+  S.iniciada=false;
+  $("tarjeta").innerHTML=`<h1>Clase finalizada</h1><p class="sub">Los equipos del salón se están apagando. ¡Gracias, ${esc(S.docente.split(" ")[0])}!</p>
+    <button class="btn" id="otra">Terminar sesión</button>`;
+  $("otra").onclick=salir; setTimeout(()=>{ if(!S.iniciada && !S.abierto) salir(); },15000);
+}
+
+async function verEquipos(){
+  if(!S.clase || !$("equipos")) return;
+  const d=await (await fetch(`/api/docente/salon?sede=${encodeURIComponent(S.clase.sede)}&salon=${encodeURIComponent(S.clase.salon)}`)).json();
+  if(!$("equipos")) return;
+  $("equipos").innerHTML=d.equipos.map(e=>{ const mal=e.estado==="sin_conexion";
+    return `<li class="${mal?"mal":""}"><span class="punto ${e.estado}"></span><span>${esc(e.equipo)}</span>
+      <span class="det">${TEXTO[e.estado]||e.estado}${mal?"<br>Pida ayuda por el chat":""}</span></li>`; }).join("");
+}
+function vigilarEquipos(seg){ clearInterval(tEquipos); let n=0; tEquipos=setInterval(()=>{ verEquipos(); if((n+=4)>=seg) clearInterval(tEquipos); },4000); }
+
+/* ---------------- Chat ---------------- */
+function prepararChat(){ $("mensajes").innerHTML=""; S.visto=0; S.sinLeer=0; actualizarBoton();
+  if(S.chat){ $("motivos").innerHTML=""; leerChat(); clearInterval(tChat); tChat=setInterval(leerChat,2000); }
+  else pintarMotivos(); }
+function pintarMotivos(){
+  $("mensajes").innerHTML=`<div class="msg otro">¡Hola! La forma más rápida de recibir ayuda es por llamada telefónica al número de arriba. Si no puede llamar, cuéntenos aquí qué ocurre y un asesor le escribirá.<small>Soporte</small></div>`;
+  $("motivos").innerHTML=MOTIVOS.map(m=>`<button type="button">${m}</button>`).join("");
+  $("motivos").querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(b.textContent==="Otro"){ $("chatTexto").focus(); return; } enviar(b.textContent); });
+  $("chatCerrar").hidden=true; $("chatEstado").textContent="En línea";
+}
+function abrirPanelChat(sugerido){ S.abierto=true; S.sinLeer=0; actualizarBoton(); $("chat").classList.add("ver"); $("chatBoton").hidden=true;
+  if(sugerido && !S.chat) $("chatTexto").value=sugerido; $("chatTexto").focus(); $("mensajes").scrollTop=1e6; }
+$("chatBoton").onclick=()=>abrirPanelChat();
+$("chatMin").onclick=()=>{ S.abierto=false; $("chat").classList.remove("ver"); $("chatBoton").hidden=false; };
+function actualizarBoton(){ $("chatBotonTxt").innerHTML=S.sinLeer?`Soporte respondió <span class="nuevo">${S.sinLeer}</span>`:(S.chat?"Volver al chat con soporte":"¿Necesita ayuda? Hable con soporte"); }
+
+async function enviar(texto){
+  texto=texto.trim(); if(!texto) return; $("chatTexto").value="";
+  if(!S.chat){ const d=await post("/api/chat/abrir",{documento:S.documento,motivo:texto});
+    if(!d.ok) return; S.chat=d.chat.id; $("motivos").innerHTML=""; $("mensajes").innerHTML=""; S.visto=0;
+    clearInterval(tChat); tChat=setInterval(leerChat,2000); return leerChat(); }
+  await post("/api/chat/enviar",{id:S.chat,documento:S.documento,texto}); leerChat();
+}
+$("chatForm").onsubmit=e=>{ e.preventDefault(); enviar($("chatTexto").value); };
+
+async function leerChat(){
+  if(!S.chat) return;
+  const r=await fetch(`/api/chat?id=${S.chat}&desde=${S.visto}`); if(!r.ok) return;
+  const d=await r.json(), ch=d.chat;
+  d.mensajes.forEach(m=>{ const div=document.createElement("div");
+    div.className="msg "+(m.de==="sistema"?"sistema":m.de==="docente"?"yo":"otro");
+    div.innerHTML=esc(m.texto)+(m.de==="sistema"?"":`<small>${m.de==="asesor"?esc(m.nombre)+" · ":""}${m.hora}</small>`);
+    $("mensajes").appendChild(div); if(m.de==="asesor" && !S.abierto) S.sinLeer++; });
+  if(d.mensajes.length){ S.visto+=d.mensajes.length; $("mensajes").scrollTop=1e6; actualizarBoton(); }
+  $("chatEstado").textContent = ch.estado==="esperando"?"Buscando un asesor disponible…":ch.estado==="atendiendo"?`Le atiende ${ch.asesor}`:"Conversación cerrada";
+  $("chatCerrar").hidden = ch.estado==="cerrado";
+  if(ch.estado==="cerrado"){ clearInterval(tChat); $("chatForm").hidden=true; mostrarWA();
+    if(!$("nuevoChat")){ $("motivos").innerHTML=(ch.canal!=="whatsapp"&&!ch.calificado?encuestaHTML():"")+`<button type="button" id="nuevoChat">Iniciar una nueva conversación</button>`;
+      prepararEncuesta();
+      $("nuevoChat").onclick=()=>{ S.chat=""; $("chatForm").hidden=false; $("waCapa").hidden=true; pintarMotivos(); mostrarWA(); actualizarBoton(); }; } }
+}
+const CARAS=[["😞","Muy mala"],["🙁","Mala"],["😐","Regular"],["🙂","Buena"],["😄","Excelente"]];
+function encuestaHTML(){ return `<div class="encuesta" id="encuesta"><p>¿Cómo calificaría la atención recibida?</p>
+  <div class="caras">${CARAS.map(([e,t],i)=>`<button type="button" data-p="${i+1}" aria-pressed="false" aria-label="${t}" title="${t}">${e}</button>`).join("")}</div>
+  <input id="encCom" placeholder="Comentario (opcional)" aria-label="Comentario"><button type="button" class="enviar" id="encEnviar" disabled>Enviar calificación</button></div>`; }
+function prepararEncuesta(){ if(!$("encuesta")) return; let p=0;
+  $("encuesta").querySelectorAll(".caras button").forEach(b=>b.onclick=()=>{ p=+b.dataset.p; $("encEnviar").disabled=false;
+    $("encuesta").querySelectorAll(".caras button").forEach(x=>x.setAttribute("aria-pressed",x===b)); });
+  $("encEnviar").onclick=async()=>{ await post("/api/percepcion",{id:S.chat,documento:S.documento,puntaje:p,comentario:$("encCom").value});
+    $("encuesta").innerHTML="<p>¡Gracias por su calificación!</p>"; }; }
+$("chatCerrar").onclick=async()=>{ await post("/api/chat/cerrar",{id:S.chat,documento:S.documento}); leerChat(); };
+
+function salir(){ clearInterval(tChat); clearInterval(tEquipos); sessionStorage.removeItem("doc");
+  S={documento:"",docente:"",clase:null,iniciada:false,chat:"",visto:0,abierto:false,sinLeer:0}; $("chatForm").hidden=false; $("waCapa").hidden=true; mostrarWA(); pintarIngreso(); }
+
+(async()=>{ const doc=sessionStorage.getItem("doc");
+  if(doc){ const d=await post("/api/docente/ingresar",{documento:doc});
+    if(d.ok){ S={...S,documento:doc,docente:d.docente,clase:d.clase,chat:d.chat_abierto||""}; pintarClase(); prepararChat(); return; } }
+  pintarIngreso(); })();
+</script>
+</body>
+</html>

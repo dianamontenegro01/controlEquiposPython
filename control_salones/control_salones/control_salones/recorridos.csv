@@ -1,0 +1,7 @@
+﻿id,fecha,usuario,asesor,sede,salon,Videobeam,Televisor,Computador docente,Conectividad,Sonido,Aseo y orden,docente_presente,docente,percepcion,novedades,observaciones
+REC-0001,2026-11-11 14:13:30,julian,Julián Ramírez,Claustro,Sala de cómputo 301,Novedad,Novedad,OK,OK,OK,OK,Sí,caso de prueba,4,[Equipo] Videobeam: | [Equipo] Televisor:,Sin observcioens
+REC-0002,2026-11-12 09:08:25,julian,Julián Ramírez,Quinta de Mutis,Sala de cómputo 106,OK,No aplica,Novedad,Novedad,OK,OK,No,,,[Equipo] Computador docente:,"No enciende, tuve que realziar cambios e instalar un portatil."
+REC-0003,2026-11-12 09:08:58,julian,Julián Ramírez,Claustro,Sala de cómputo 303,OK,OK,OK,OK,OK,OK,No,,,,
+REC-0004,2026-11-12 09:11:01,julian,Julián Ramírez,Quinta de Mutis,Sala de cómputo 106,OK,OK,OK,OK,OK,OK,Sí,Caso 2 prueba,1,,
+REC-0005,2026-11-12 09:14:26,julian,Julián Ramírez,Claustro,Sala de cómputo 301,Novedad,OK,OK,Novedad,OK,Novedad,Sí,sandra guzman,5,[Equipo] Videobeam: | [Conectividad] Conectividad: | [Aseo] Aseo y orden:,
+REC-0006,2026-12-01 15:50:51,julian,Julián Ramírez,Quinta de Mutis,Sala de cómputo 106,OK,Novedad,Novedad,OK,OK,OK,Sí,,,[Otro] No encenndio Televisor: | [Equipo] luz negra en la pantalla,
